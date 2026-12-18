@@ -532,6 +532,16 @@ export default function Guide() {
             </div>
           </div>
 
+          <div className="gg-photo-panel">
+            {(['ท่าเริ่มต้น', 'ท่าสุดท้าย'] as const).map((label) => (
+              <div className="gg-photo-slot" key={label}>
+                <span className="gg-photo-label">{label}</span>
+                {/* No per-exercise photos exist in the repo yet; slot stays empty until they are supplied. */}
+                <div className="gg-photo-empty">ยังไม่มีรูปท่านี้</div>
+              </div>
+            ))}
+          </div>
+
           <div className="anatomy-layout">
             <AnatomyDiagram label={selected.sec.label} viewMode={viewMode} zone={selected.sec.zone} />
             <div className="anatomy-content">
