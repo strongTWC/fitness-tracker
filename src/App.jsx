@@ -4,6 +4,7 @@ import {
   LocateFixed, MapPin, Search, UserRound, X, Zap,
 } from 'lucide-react'
 import TopThreeChallenge from './components/TopThreeChallenge'
+import fitcheckLogo from './assets/fitcheck-logo.png'
 import Guide from './Guide'
 import './geolocation.css'
 import './gym-filters.css'
@@ -263,7 +264,7 @@ function App() {
     <div className="fit-app">
       <aside className="fit-sidebar">
         <a className="fit-brand" href="#home" onClick={(event) => { event.preventDefault(); setView('home') }}>
-          <span><Activity size={19} /></span> fitcheck<span className="fit-brand-dot">.</span>
+          <img className="fit-brand-logo" src={fitcheckLogo} alt="FitCheck" />
         </a>
         <div className="fit-nav-title">เมนูหลัก</div>
         <nav className="fit-nav">{nav}</nav>
