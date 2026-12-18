@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   Activity,
   Bike,
+  ChevronLeft,
+  ChevronRight,
   Dumbbell,
   Flame,
   HeartPulse,
@@ -14,6 +16,25 @@ import {
 } from 'lucide-react'
 import './guide-anatomy.css'
 import './gym-guide-picker.css'
+import chestImg from './assets/guide/chest.png'
+import shouldersImg from './assets/guide/shoulders.png'
+import backImg from './assets/guide/back.png'
+import bicepsImg from './assets/guide/biceps.png'
+import legsImg from './assets/guide/legs-calves.png'
+import absImg from './assets/guide/abs.png'
+import cardioImg from './assets/guide/cardio.png'
+import yogaImg from './assets/guide/yoga.png'
+
+const groupImages: Record<string, string> = {
+  chest: chestImg,
+  shoulders: shouldersImg,
+  back: backImg,
+  arms: bicepsImg,
+  legs: legsImg,
+  abs: absImg,
+  cardio: cardioImg,
+  class: yogaImg,
+}
 
 export interface GuideSection {
   id: string
@@ -300,8 +321,25 @@ export default function Guide() {
   const [muscleFilter, setMuscleFilter] = useState<string>('all')
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front')
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [activeTile, setActiveTile] = useState(0)
 
   const q = query.trim().toLowerCase()
+  const muscleCategories = categories.filter((cat) => cat.group === 'muscle')
+
+  function scrollTrack(direction: 1 | -1) {
+    const el = trackRef.current
+    if (!el) return
+    el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })
+  }
+
+  function onTrackScroll() {
+    const el = trackRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    if (max <= 0) return setActiveTile(0)
+    setActiveTile(Math.round((el.scrollLeft / max) * (muscleCategories.length - 1)))
+  }
 
   const matchesQuery = (cat: GuideCategory, sec: GuideSection) =>
     !q ||
@@ -362,6 +400,43 @@ export default function Guide() {
           </button>
         )}
       </label>
+
+      <div className="gg-carousel">
+        <div className="gg-carousel-head">
+          <h3>กลุ่มกล้ามเนื้อ</h3>
+          <div className="gg-arrows">
+            <button type="button" onClick={() => scrollTrack(-1)} aria-label="กลุ่มก่อนหน้า">
+              <ChevronLeft size={16} />
+            </button>
+            <button type="button" onClick={() => scrollTrack(1)} aria-label="กลุ่มถัดไป">
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+        <div className="gg-track" ref={trackRef} onScroll={onTrackScroll} role="list">
+          {muscleCategories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              role="listitem"
+              className={`gg-tile${muscleFilter === cat.id ? ' is-active' : ''}`}
+              aria-pressed={muscleFilter === cat.id}
+              onClick={() => {
+                setMuscleFilter(cat.id)
+                setSelectedKey(null)
+              }}
+            >
+              <img src={groupImages[cat.id]} alt="" loading="lazy" />
+              <span>{cat.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="gg-dots" aria-hidden="true">
+          {muscleCategories.map((cat, i) => (
+            <span key={cat.id} className={i === activeTile ? 'is-active' : ''} />
+          ))}
+        </div>
+      </div>
 
       <div className="gg-chips" role="group" aria-label="กรองตามกลุ่มกล้ามเนื้อ">
         <button
