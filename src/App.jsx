@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Activity, Check, ChevronDown, ChevronUp, Clock3, Dumbbell, Flame,
+  Activity, Check, ChevronDown, Clock3, Dumbbell, Flame,
   LocateFixed, MapPin, Search, UserRound, X, Zap,
 } from 'lucide-react'
 import TopThreeChallenge from './components/TopThreeChallenge'
@@ -8,6 +8,7 @@ import fitcheckLogo from './assets/fitcheck-logo.png'
 import Guide from './Guide'
 import './geolocation.css'
 import './gym-filters.css'
+import './gym-combobox.css'
 import './challenge-home.css'
 import './home-final.css'
 import './home-layout.css'
@@ -105,6 +106,9 @@ function App() {
   const [notice, setNotice] = useState('')
   const [footerModal, setFooterModal] = useState(null)
   const [formNotice, setFormNotice] = useState('')
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const gymComboRef = useRef(null)
+  const gymInputRef = useRef(null)
 
   useEffect(() => {
     try {
@@ -138,20 +142,79 @@ function App() {
     return recent.length ? recent : popularGyms
   }, [checkins])
 
-  const visibleGyms = useMemo(() => gyms
+  const filteredGyms = useMemo(() => gyms
     .filter((gym) => (brand === 'ทั้งหมด' || gym.brand === brand)
-      && `${gym.name} ${gym.address}`.toLowerCase().includes(search.toLowerCase()))
+      && `${gym.name} ${gym.address}`.toLowerCase().includes(search.trim().toLowerCase()))
     .map((gym) => ({
       ...gym,
       distance: position ? distanceBetween(position.lat, position.lng, gym.lat, gym.lng) : null,
     }))
     .sort((a, b) => position ? a.distance - b.distance : 0), [brand, position, search])
 
+  // Recent gyms first (in recency order), then every other gym that matches.
+  const recentVisible = recentGyms
+    .map((gym) => filteredGyms.find((item) => item.id === gym.id))
+    .filter(Boolean)
+  const recentIds = new Set(recentVisible.map((gym) => gym.id))
+  const otherVisible = filteredGyms.filter((gym) => !recentIds.has(gym.id))
+  const options = [...recentVisible, ...otherVisible]
+
+  function openPicker() {
+    if (gymListOpen) return
+    setSearch('')
+    setActiveIndex(-1)
+    setGymListOpen(true)
+  }
+
+  function closePicker() {
+    setGymListOpen(false)
+    setSearch('')
+    setActiveIndex(-1)
+  }
+
   function selectGym(gym) {
     setSelectedGymId(gym.id)
-    setGymListOpen(false)
+    closePicker()
     setNotice('')
   }
+
+  function onGymKeyDown(event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!gymListOpen) { openPicker(); return }
+      if (!options.length) return
+      setActiveIndex((index) => {
+        if (event.key === 'ArrowDown') return (index + 1) % options.length
+        return index <= 0 ? options.length - 1 : index - 1
+      })
+    } else if (event.key === 'Enter') {
+      if (gymListOpen && options[activeIndex]) {
+        event.preventDefault()
+        selectGym(options[activeIndex])
+      }
+    } else if (event.key === 'Escape') {
+      if (gymListOpen) {
+        event.preventDefault()
+        closePicker()
+      }
+    } else if (event.key === 'Tab') {
+      closePicker()
+    }
+  }
+
+  useEffect(() => {
+    if (!gymListOpen) return
+    function handlePointerDown(event) {
+      if (!gymComboRef.current?.contains(event.target)) closePicker()
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [gymListOpen])
+
+  useEffect(() => {
+    if (activeIndex < 0 || !options[activeIndex]) return
+    document.getElementById(`gym-option-${options[activeIndex].id}`)?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex])
 
   function locateMe() {
     if (!navigator.geolocation || !window.isSecureContext) {
@@ -330,60 +393,92 @@ function App() {
                   </button>
                 </div>
 
-                <div className="fit-recent-section">
-                  <div className="fit-recent-heading"><b>สาขาที่ไปล่าสุด</b><small>{checkins.length ? 'เลือกเพื่อเช็คอินอีกครั้ง' : 'สาขายอดนิยม'}</small></div>
-                  <div className="fit-recent-list">
-                    {recentGyms.map((gym) => (
-                      <button
-                        type="button"
-                        key={gym.id}
-                        className={`fit-recent-pill ${selectedGymId === gym.id ? 'selected' : ''}`}
-                        onClick={() => selectGym(gym)}
-                        aria-pressed={selectedGymId === gym.id}
-                        title={gym.name}
-                      >
-                        <MapPin size={14} /><span>{gym.name}</span>
-                      </button>
-                    ))}
+                <div className="fit-gym-combobox" ref={gymComboRef}>
+                  <div className="fit-combobox-input" data-open={gymListOpen} onClick={() => gymInputRef.current?.focus()}>
+                    <Search size={16} aria-hidden="true" />
+                    <input
+                      ref={gymInputRef}
+                      type="text"
+                      role="combobox"
+                      aria-label="ค้นหาหรือเลือกสาขายิม"
+                      aria-expanded={gymListOpen}
+                      aria-controls="gym-listbox"
+                      aria-autocomplete="list"
+                      aria-activedescendant={gymListOpen && options[activeIndex] ? `gym-option-${options[activeIndex].id}` : undefined}
+                      autoComplete="off"
+                      placeholder="ค้นหาหรือเลือกสาขายิม..."
+                      value={gymListOpen ? search : (selectedGym?.name || '')}
+                      onFocus={openPicker}
+                      onClick={openPicker}
+                      onChange={(event) => { setSearch(event.target.value); setActiveIndex(-1); setGymListOpen(true) }}
+                      onKeyDown={onGymKeyDown}
+                    />
+                    <ChevronDown size={18} aria-hidden="true" />
                   </div>
-                </div>
 
-                <button type="button" className="fit-gym-toggle" aria-expanded={gymListOpen} aria-controls="gym-picker" onClick={() => setGymListOpen((open) => !open)}>
-                  <span><b>Find your gym</b><small>เลือกสาขา · {gyms.length} แห่ง</small></span>
-                  {gymListOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                  <span className="fit-toggle-thai">{gymListOpen ? 'ซ่อนรายการ' : 'เลือกสาขา'}</span>
-                </button>
-
-                {gymListOpen && (
-                  <div className="fit-gym-picker" id="gym-picker">
-                    <div className="fit-gym-tools">
-                      <button type="button" className="fit-location" onClick={locateMe} disabled={locating}>
-                        <LocateFixed size={14} /> {locating ? 'กำลังค้นหา…' : 'ค้นหาตำแหน่ง'}
-                      </button>
-                      <div className="fit-brand-filters">
-                        {['ทั้งหมด', 'Fitness First', 'Jetts'].map((item) => (
-                          <button key={item} type="button" className={brand === item ? 'active' : ''} onClick={() => setBrand(item)}>{item}</button>
-                        ))}
+                  {gymListOpen && (
+                    <div className="fit-gym-dropdown">
+                      <div className="fit-gym-tools">
+                        <button type="button" className="fit-location" onClick={locateMe} disabled={locating}>
+                          <LocateFixed size={14} /> {locating ? 'กำลังค้นหา…' : 'ค้นหาตำแหน่ง'}
+                        </button>
+                        <div className="fit-brand-filters">
+                          {['ทั้งหมด', 'Fitness First', 'Jetts'].map((item) => (
+                            <button key={item} type="button" className={brand === item ? 'active' : ''} onClick={() => setBrand(item)}>{item}</button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    <label className="fit-search">
-                      <Search size={15} />
-                      <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ค้นหาชื่อยิมหรือย่าน" />
-                    </label>
-                    <div className="fit-gym-list">
-                      {visibleGyms.map((gym) => (
-                        <article key={gym.id} className={`fit-gym-row ${selectedGymId === gym.id ? 'selected' : ''}`}>
-                          <button type="button" className="fit-gym-info" onClick={() => selectGym(gym)} aria-pressed={selectedGymId === gym.id}>
-                            <span><b>{gym.name}</b><small>{gym.address}</small></span>
+
+                      <div className="fit-gym-listbox" id="gym-listbox" role="listbox" aria-label="รายชื่อสาขายิม">
+                        {recentVisible.length > 0 && (
+                          <div className="fit-gym-group-label" aria-hidden="true">
+                            <MapPin size={13} /> {checkins.length ? 'สาขาที่ไปล่าสุด' : 'สาขายอดนิยม'}
+                          </div>
+                        )}
+                        {recentVisible.map((gym, index) => (
+                          <div
+                            key={gym.id}
+                            id={`gym-option-${gym.id}`}
+                            role="option"
+                            aria-selected={selectedGymId === gym.id}
+                            className={`fit-gym-option ${index === activeIndex ? 'active' : ''} ${selectedGymId === gym.id ? 'selected' : ''}`}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => selectGym(gym)}
+                            onMouseEnter={() => setActiveIndex(index)}
+                          >
+                            <span className="fit-gym-option-text"><b>{gym.name}</b><small>{gym.address}</small></span>
+                            <em className="fit-gym-badge"><Clock3 size={11} aria-hidden="true" /> ล่าสุด</em>
                             {gym.distance !== null && <strong>{formatDistance(gym.distance)}</strong>}
-                          </button>
-                          <button type="button" className="fit-row-checkin" onClick={() => selectGym(gym)}>เลือก</button>
-                        </article>
-                      ))}
-                      {!visibleGyms.length && <p className="fit-empty">ไม่พบสาขาที่ตรงกับคำค้น</p>}
+                          </div>
+                        ))}
+                        {otherVisible.length > 0 && (
+                          <div className="fit-gym-group-label" aria-hidden="true">
+                            <Dumbbell size={13} /> สาขาทั้งหมด
+                          </div>
+                        )}
+                        {otherVisible.map((gym, offset) => {
+                          const index = recentVisible.length + offset
+                          return (
+                            <div
+                              key={gym.id}
+                              id={`gym-option-${gym.id}`}
+                              role="option"
+                              aria-selected={selectedGymId === gym.id}
+                              className={`fit-gym-option ${index === activeIndex ? 'active' : ''} ${selectedGymId === gym.id ? 'selected' : ''}`}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => selectGym(gym)}
+                              onMouseEnter={() => setActiveIndex(index)}
+                            >
+                              <span className="fit-gym-option-text"><b>{gym.name}</b><small>{gym.address}</small></span>
+                              {gym.distance !== null && <strong>{formatDistance(gym.distance)}</strong>}
+                            </div>
+                          )
+                        })}
+                      </div>
+                      {!options.length && <p className="fit-empty fit-gym-empty" role="status">ไม่พบสาขาที่ตรงกับคำค้น</p>}
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
                 {notice && <p className="fit-notice" role="status">{notice}</p>}
               </section>
             </div>
