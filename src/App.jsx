@@ -276,7 +276,7 @@ function App() {
 
       <main className="fit-main">
         <header className="fit-topbar">
-          <div><span>FitCheck</span><i>/</i><b>{navItems.find((item) => item.id === view)?.label}</b></div>
+          <div><span className="fit-topbar-brand"><img className="fit-topbar-logo" src={fitcheckLogo} alt="FitCheck" /><span>FitCheck</span></span><i>/</i><b>{navItems.find((item) => item.id === view)?.label}</b></div>
           <button type="button" className="fit-topbar-profile" onClick={() => setView('profile')}>
             <span className="fit-avatar fit-avatar-initial">T</span> Tanawat
           </button>

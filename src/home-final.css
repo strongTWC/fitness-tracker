@@ -654,6 +654,16 @@ button {
     padding: 0 14px;
   }
 
+  .fit-topbar-logo {
+    display: block;
+    width: auto;
+    height: 22px;
+  }
+
+  .fit-topbar-brand > span {
+    display: none;
+  }
+
   .fit-content {
     padding: 18px 14px 92px;
   }
@@ -774,7 +784,11 @@ button {
     text-decoration: none;
   }
 
-  .fit-brand-logo {
+  .fit-topbar-logo {
+  display: none;
+}
+
+.fit-brand-logo {
     display: block;
     width: auto;
     height: 30px;
