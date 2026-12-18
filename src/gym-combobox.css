@@ -1,0 +1,138 @@
+/* Gym picker: single searchable combobox on the check-in page. */
+
+.fit-gym-combobox {
+  position: relative;
+  margin-top: 14px;
+}
+
+.fit-combobox-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--fit-line);
+  border-radius: 10px;
+  background: #101310;
+  color: var(--fit-muted);
+  cursor: text;
+}
+
+.fit-combobox-input:focus-within,
+.fit-combobox-input[data-open="true"] {
+  border-color: var(--fit-lime);
+}
+
+.fit-combobox-input input,
+.fit-combobox-input input:focus-visible {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.fit-combobox-input input::placeholder {
+  color: var(--fit-muted);
+  opacity: 1;
+}
+
+.fit-combobox-input > svg:last-child {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.fit-combobox-input[data-open="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.fit-gym-dropdown {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--fit-line);
+  border-radius: 10px;
+  background: var(--fit-card);
+}
+
+.fit-gym-listbox {
+  display: grid;
+  gap: 6px;
+  max-height: 360px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+
+.fit-gym-group-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--fit-muted);
+  font-size: 12px;
+}
+
+.fit-gym-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.fit-gym-option.active {
+  background: var(--fit-card-raised);
+  border-color: var(--fit-line);
+}
+
+.fit-gym-option.selected {
+  border-color: var(--fit-lime);
+}
+
+.fit-gym-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fit-gym-option-text b,
+.fit-gym-option-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fit-gym-option-text small {
+  color: var(--fit-muted);
+}
+
+.fit-gym-option > strong {
+  flex: none;
+  color: var(--fit-lime);
+}
+
+.fit-gym-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--fit-lime);
+  border-radius: 999px;
+  color: var(--fit-lime);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.fit-gym-empty {
+  margin: 10px 0 0;
+  text-align: center;
+}
