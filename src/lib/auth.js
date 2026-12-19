@@ -34,15 +34,3 @@ export async function signOut() {
   const { error } = await supabase.auth.signOut()
   return { error }
 }
-
-// ชื่อที่แสดงจากตาราง profiles (ดู RLS ใน migration 0001: ทุกคนที่ล็อกอินอ่าน display_name ได้)
-export async function fetchDisplayName(userId) {
-  if (!supabase) return null
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('display_name')
-    .eq('id', userId)
-    .maybeSingle()
-  if (error) return null
-  return data?.display_name ?? null
-}
