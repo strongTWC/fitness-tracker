@@ -411,6 +411,7 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
         )}
       </label>
 
+      {!isFull && (
       <div className="gg-carousel">
         <div className="gg-carousel-head">
           <h3>กลุ่มกล้ามเนื้อ</h3>
@@ -448,6 +449,7 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
           ))}
         </div>
       </div>
+      )}
 
       {isFull && (
         <>
