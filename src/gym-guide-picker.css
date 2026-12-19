@@ -1,7 +1,15 @@
 /* Gym Guide picker: muscle filter chips, compact exercise cards, inline detail panel. */
-.gg-chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px;padding:2px 1px 6px;scrollbar-width:none}
-.gg-chips button{flex:none;border:1px solid #343b35;border-radius:20px;background:#141816;color:#b8c0b7;padding:7px 12px;font-size:12px;white-space:nowrap;cursor:pointer}
+/* Single-row horizontal carousels (muscle chips + activity pills). */
+.gg-chips,.gym-guide-pills{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:10px 0 14px;padding:4px 2px 12px}
+.gg-chips::-webkit-scrollbar,.gym-guide-pills::-webkit-scrollbar{display:none}
+.gg-chips button,.gym-guide-pills button{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;border:1px solid #343b35;border-radius:12px;background:#141816;color:#b8c0b7;padding:10px 16px;font-size:12px;line-height:1;white-space:nowrap;cursor:pointer}
 .gg-chips button.is-active{border-color:#a3e635;background:#a3e635;color:#0c120a;font-weight:600}
+.gym-guide-pills svg{flex:none}
+
+/* Search: full width of the section. */
+.gym-guide-search{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #343b35;border-radius:12px;background:#141816;color:#8f998b}
+.gym-guide-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#eff3ea;font-size:14px}
+.gym-guide-clear{display:inline-flex;border:0;background:transparent;color:#8f998b;padding:2px;cursor:pointer}
 .gg-chips button:focus-visible,.gg-picker-card:focus-visible,.gg-close:focus-visible{outline:2px solid #c7f36b;outline-offset:2px}
 .gg-picker-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 8px}
 .gg-picker-head h3{margin:0;font-size:15px;color:#eff3ea}
