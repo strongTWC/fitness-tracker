@@ -108,11 +108,11 @@ function App() {
   const [view, setView] = useState('home')
   const { displayName, avatarUrl } = useProfile()
   // รูปและชื่อจากบัญชีที่ล็อกอิน แทนที่แถว "คุณ" ใน leaderboard
+  const [checkins, setCheckins] = useState(() => readArray(CHECKINS_KEY))
+  const [players, setPlayers] = useState(() => readArray(PLAYERS_KEY, initialPlayers))
   const rankedPlayers = players.map((player) => (player.isMe
     ? { ...player, name: displayName || player.name, avatarUrl: avatarUrl || undefined }
     : player))
-  const [checkins, setCheckins] = useState(() => readArray(CHECKINS_KEY))
-  const [players, setPlayers] = useState(() => readArray(PLAYERS_KEY, initialPlayers))
   const [selectedGymId, setSelectedGymId] = useState(null)
   const [gymListOpen, setGymListOpen] = useState(false)
   const [confirmGym, setConfirmGym] = useState(null)
