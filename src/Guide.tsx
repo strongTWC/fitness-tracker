@@ -319,28 +319,12 @@ function AnatomyDiagram({
 
 export default function Guide() {
   const [query, setQuery] = useState('')
-  const [muscleFilter, setMuscleFilter] = useState<string>('all')
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front')
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeTile, setActiveTile] = useState(0)
 
   const q = query.trim().toLowerCase()
-  const muscleCategories = categories.filter((cat) => cat.group === 'muscle')
-
-  function scrollTrack(direction: 1 | -1) {
-    const el = trackRef.current
-    if (!el) return
-    el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })
-  }
-
-  function onTrackScroll() {
-    const el = trackRef.current
-    if (!el) return
-    const max = el.scrollWidth - el.clientWidth
-    if (max <= 0) return setActiveTile(0)
-    setActiveTile(Math.round((el.scrollLeft / max) * (muscleCategories.length - 1)))
-  }
 
   const matchesQuery = (cat: GuideCategory, sec: GuideSection) =>
     !q ||
@@ -349,18 +333,13 @@ export default function Guide() {
     sec.exercises.some((ex) => ex.toLowerCase().includes(q)) ||
     sec.tips.some((tip) => tip.toLowerCase().includes(q))
 
-  const pickerItems = useMemo(
+  const muscleCategories = useMemo(
     () =>
-      categories
-        .filter((cat) => cat.group === 'muscle' && (muscleFilter === 'all' || cat.id === muscleFilter))
-        .flatMap((cat) => cat.sections.map((sec) => ({ cat, sec })))
-        .filter(({ cat, sec }) => matchesQuery(cat, sec)),
+      categories.filter(
+        (cat) => cat.group === 'muscle' && cat.sections.some((sec) => matchesQuery(cat, sec)),
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [query, muscleFilter],
-  )
-
-  const activityCategories = categories.filter(
-    (cat) => cat.group === 'activity' && cat.sections.some((sec) => matchesQuery(cat, sec)),
+    [query],
   )
 
   const selected = useMemo(() => {
@@ -374,6 +353,20 @@ export default function Guide() {
   function selectSection(catId: string, secId: string) {
     setSelectedKey(`${catId}/${secId}`)
     setViewMode('front')
+  }
+
+  function scrollTrack(direction: 1 | -1) {
+    const el = trackRef.current
+    if (!el) return
+    el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })
+  }
+
+  function onTrackScroll() {
+    const el = trackRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    if (max <= 0) return setActiveTile(0)
+    setActiveTile(Math.round((el.scrollLeft / max) * (muscleCategories.length - 1)))
   }
 
   return (
@@ -420,96 +413,22 @@ export default function Guide() {
               key={cat.id}
               type="button"
               role="listitem"
-              className={`gg-tile${muscleFilter === cat.id ? ' is-active' : ''}`}
-              aria-pressed={muscleFilter === cat.id}
-              onClick={() => {
-                setMuscleFilter(cat.id)
-                setSelectedKey(null)
-              }}
+              className={`gg-tile${selected?.cat.id === cat.id ? ' is-active' : ''}`}
+              aria-pressed={selected?.cat.id === cat.id}
+              onClick={() => selectSection(cat.id, cat.sections[0].id)}
             >
               <img src={groupImages[cat.id]} alt="" loading="lazy" />
               <span>{cat.label}</span>
             </button>
           ))}
         </div>
+        {muscleCategories.length === 0 && <p className="gg-empty">ไม่พบกลุ่มที่ตรงกับคำค้น</p>}
         <div className="gg-dots" aria-hidden="true">
           {muscleCategories.map((cat, i) => (
             <span key={cat.id} className={i === activeTile ? 'is-active' : ''} />
           ))}
         </div>
       </div>
-
-      <div className="gg-chips" role="group" aria-label="กรองตามกลุ่มกล้ามเนื้อ">
-        <button
-          type="button"
-          className={muscleFilter === 'all' ? 'is-active' : ''}
-          aria-pressed={muscleFilter === 'all'}
-          onClick={() => setMuscleFilter('all')}
-        >
-          ทั้งหมด
-        </button>
-        {categories
-          .filter((cat) => cat.group === 'muscle')
-          .map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              className={muscleFilter === cat.id ? 'is-active' : ''}
-              aria-pressed={muscleFilter === cat.id}
-              onClick={() => setMuscleFilter(cat.id)}
-            >
-              {cat.label}
-            </button>
-          ))}
-      </div>
-
-      <div className="gg-picker-head">
-        <h3>เลือกท่าฝึก</h3>
-        <span>{pickerItems.length} ท่า</span>
-      </div>
-      <div className="gg-picker-grid" role="list">
-        {pickerItems.map(({ cat, sec }) => {
-          const key = `${cat.id}/${sec.id}`
-          const isActive = selectedKey === key
-          return (
-            <button
-              key={key}
-              type="button"
-              role="listitem"
-              className={`gg-picker-card${isActive ? ' is-active' : ''}`}
-              aria-pressed={isActive}
-              onClick={() => selectSection(cat.id, sec.id)}
-            >
-              <span className="gg-picker-name">{sec.label}</span>
-              <span className="gg-picker-tag">{cat.label}</span>
-            </button>
-          )
-        })}
-      </div>
-      {!pickerItems.length && <p className="gg-empty">ไม่พบท่าที่ตรงกับคำค้น</p>}
-
-      {activityCategories.length > 0 && (
-        <div className="gym-guide-group">
-          <h3 className="gym-guide-group-title">กิจกรรม &amp; คลาส</h3>
-          <div className="gym-guide-pills" role="list">
-            {activityCategories.map((cat) => {
-              const IconComponent = cat.icon
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="listitem"
-                  className="gym-guide-pill"
-                  onClick={() => selectSection(cat.id, cat.sections[0].id)}
-                >
-                  <IconComponent size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{cat.label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
 
       {selected && (
         <div className="gg-detail" role="region" aria-label={selected.sec.label}>
@@ -532,6 +451,22 @@ export default function Guide() {
               </button>
             </div>
           </div>
+
+          {selected.cat.sections.length > 1 && (
+            <div className="gg-subtabs" role="group" aria-label="เลือกส่วนของกลุ่ม">
+              {selected.cat.sections.map((sec) => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  className={sec.id === selected.sec.id ? 'is-active' : ''}
+                  aria-pressed={sec.id === selected.sec.id}
+                  onClick={() => selectSection(selected.cat.id, sec.id)}
+                >
+                  {sec.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="gg-photo-panel">
             {(['ท่าเริ่มต้น', 'ท่าสุดท้าย'] as const).map((label) => (
