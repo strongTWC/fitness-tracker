@@ -1,53 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { LogIn, LogOut, Pencil } from 'lucide-react'
-import {
-  authAvailable,
-  getCurrentUser,
-  onAuthChange,
-  signInWithGoogle,
-  signOut,
-} from '../lib/auth'
-import { avatarPublicUrl, fetchProfile } from '../lib/profile'
+import { authAvailable, signInWithGoogle, signOut } from '../lib/auth'
+import { useProfile } from '../lib/ProfileProvider.jsx'
 import ProfileEditor from './ProfileEditor'
 import '../account-panel.css'
 
 export default function AccountPanel() {
-  const [user, setUser] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [ready, setReady] = useState(!authAvailable)
+  const { user, ready, profile, displayName, avatarUrl, updateProfile } = useProfile()
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!authAvailable) return undefined
-    let active = true
-    getCurrentUser().then((current) => {
-      if (active) {
-        setUser(current)
-        setReady(true)
-      }
-    })
-    const unsubscribe = onAuthChange((next) => {
-      setUser(next)
-      setReady(true)
-    })
-    return () => {
-      active = false
-      unsubscribe()
-    }
-  }, [])
-
-  useEffect(() => {
-    let active = true
-    if (!user) {
-      setProfile(null)
-      return undefined
-    }
-    fetchProfile(user.id).then((data) => {
-      if (active) setProfile(data)
-    })
-    return () => { active = false }
-  }, [user])
 
   // ไม่แสดงอะไรเลยถ้ายังไม่ได้ตั้งค่า Supabase (แอปยังใช้ localStorage ตามเดิม)
   if (!authAvailable) return null
@@ -65,12 +26,7 @@ export default function AccountPanel() {
     if (signOutError) setError('ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง')
   }
 
-  function handleSaved(changes) {
-    setProfile((current) => ({ ...current, ...changes }))
-  }
-
-  const name = profile?.display_name || 'ผู้เล่น'
-  const avatarUrl = avatarPublicUrl(profile?.avatar_path)
+  const name = displayName || 'ผู้เล่น'
 
   return (
     <section className="fit-account-panel" aria-labelledby="account-title">
@@ -105,7 +61,7 @@ export default function AccountPanel() {
               userId={user.id}
               displayName={profile.display_name}
               avatarPath={profile.avatar_path}
-              onSaved={handleSaved}
+              onSaved={updateProfile}
             />
           )}
         </>
