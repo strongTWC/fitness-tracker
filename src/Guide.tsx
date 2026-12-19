@@ -2,8 +2,6 @@ import { useMemo, useState } from 'react'
 import {
   Activity,
   Bike,
-  ChevronLeft,
-  ChevronRight,
   Dumbbell,
   Flame,
   HeartPulse,
@@ -16,6 +14,7 @@ import {
 } from 'lucide-react'
 import './guide-anatomy.css'
 import './gym-guide-base.css'
+import './gym-guide-picker.css'
 
 export interface GuideSection {
   id: string
@@ -299,52 +298,44 @@ function AnatomyDiagram({
 
 export default function Guide() {
   const [query, setQuery] = useState('')
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null)
-  const [activeSectionIndex, setActiveSectionIndex] = useState(0)
+  const [muscleFilter, setMuscleFilter] = useState<string>('all')
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front')
 
-  const filteredCategories = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return categories
-    return categories.filter((cat) => {
-      const matchCat = cat.label.toLowerCase().includes(q)
-      const matchSection = cat.sections.some(
-        (sec) =>
-          sec.label.toLowerCase().includes(q) ||
-          sec.exercises.some((ex) => ex.toLowerCase().includes(q)) ||
-          sec.tips.some((tip) => tip.toLowerCase().includes(q)),
-      )
-      return matchCat || matchSection
-    })
-  }, [query])
+  const q = query.trim().toLowerCase()
 
-  const muscleCategories = filteredCategories.filter((c) => c.group === 'muscle')
-  const activityCategories = filteredCategories.filter((c) => c.group === 'activity')
+  const matchesQuery = (cat: GuideCategory, sec: GuideSection) =>
+    !q ||
+    cat.label.toLowerCase().includes(q) ||
+    sec.label.toLowerCase().includes(q) ||
+    sec.exercises.some((ex) => ex.toLowerCase().includes(q)) ||
+    sec.tips.some((tip) => tip.toLowerCase().includes(q))
 
-  const activeCategory = useMemo(
-    () => categories.find((c) => c.id === activeCategoryId) ?? null,
-    [activeCategoryId],
+  const pickerItems = useMemo(
+    () =>
+      categories
+        .filter((cat) => cat.group === 'muscle' && (muscleFilter === 'all' || cat.id === muscleFilter))
+        .flatMap((cat) => cat.sections.map((sec) => ({ cat, sec })))
+        .filter(({ cat, sec }) => matchesQuery(cat, sec)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query, muscleFilter],
   )
 
-  const activeSection = activeCategory?.sections[activeSectionIndex] ?? null
+  const activityCategories = categories.filter(
+    (cat) => cat.group === 'activity' && cat.sections.some((sec) => matchesQuery(cat, sec)),
+  )
 
-  function openCategoryById(categoryId: string) {
-    setActiveCategoryId(categoryId)
-    setActiveSectionIndex(0)
+  const selected = useMemo(() => {
+    if (!selectedKey) return null
+    const [catId, secId] = selectedKey.split('/')
+    const cat = categories.find((c) => c.id === catId)
+    const sec = cat?.sections.find((s) => s.id === secId)
+    return cat && sec ? { cat, sec } : null
+  }, [selectedKey])
+
+  function selectSection(catId: string, secId: string) {
+    setSelectedKey(`${catId}/${secId}`)
     setViewMode('front')
-  }
-
-  function closeModal() {
-    setActiveCategoryId(null)
-    setActiveSectionIndex(0)
-  }
-
-  function stepCategory(delta: number) {
-    if (!activeCategory) return
-    const idx = categories.findIndex((c) => c.id === activeCategory.id)
-    const nextIdx = (idx + delta + categories.length) % categories.length
-    setActiveCategoryId(categories[nextIdx].id)
-    setActiveSectionIndex(0)
   }
 
   return (
@@ -367,152 +358,125 @@ export default function Guide() {
           placeholder="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส..."
         />
         {query && (
-          <button
-            type="button"
-            className="gym-guide-clear"
-            onClick={() => setQuery('')}
-            aria-label="ล้างคำค้นหา"
-          >
+          <button type="button" className="gym-guide-clear" onClick={() => setQuery('')} aria-label="ล้างคำค้นหา">
             <X size={14} />
           </button>
         )}
       </label>
 
-      <div className="gym-guide-group">
-        <h3 className="gym-guide-group-title">กลุ่มกล้ามเนื้อหลัก</h3>
-        <div className="gym-guide-grid" role="list">
-          {muscleCategories.map((cat) => {
-            const IconComponent = cat.icon
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="listitem"
-                className="gym-guide-card"
-                onClick={() => openCategoryById(cat.id)}
-              >
-                <span className="gym-guide-card-icon" aria-hidden="true">
-                  <IconComponent size={28} strokeWidth={1.75} />
-                </span>
-                <span className="gym-guide-card-label">{cat.label}</span>
-              </button>
-            )
-          })}
-        </div>
+      <div className="gg-chips" role="group" aria-label="กรองตามกลุ่มกล้ามเนื้อ">
+        <button
+          type="button"
+          className={muscleFilter === 'all' ? 'is-active' : ''}
+          aria-pressed={muscleFilter === 'all'}
+          onClick={() => setMuscleFilter('all')}
+        >
+          ทั้งหมด
+        </button>
+        {categories
+          .filter((cat) => cat.group === 'muscle')
+          .map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={muscleFilter === cat.id ? 'is-active' : ''}
+              aria-pressed={muscleFilter === cat.id}
+              onClick={() => setMuscleFilter(cat.id)}
+            >
+              {cat.label}
+            </button>
+          ))}
       </div>
 
-      <div className="gym-guide-group">
-        <h3 className="gym-guide-group-title">กิจกรรม &amp; คลาส</h3>
-        <div className="gym-guide-pills" role="list">
-          {activityCategories.map((cat) => {
-            const IconComponent = cat.icon
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="listitem"
-                className="gym-guide-pill"
-                onClick={() => openCategoryById(cat.id)}
-              >
-                <IconComponent size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{cat.label}</span>
-              </button>
-            )
-          })}
-        </div>
+      <div className="gg-picker-head">
+        <h3>เลือกท่าฝึก</h3>
+        <span>{pickerItems.length} ท่า</span>
       </div>
+      <div className="gg-picker-grid" role="list">
+        {pickerItems.map(({ cat, sec }) => {
+          const key = `${cat.id}/${sec.id}`
+          const isActive = selectedKey === key
+          return (
+            <button
+              key={key}
+              type="button"
+              role="listitem"
+              className={`gg-picker-card${isActive ? ' is-active' : ''}`}
+              aria-pressed={isActive}
+              onClick={() => selectSection(cat.id, sec.id)}
+            >
+              <span className="gg-picker-name">{sec.label}</span>
+              <span className="gg-picker-tag">{cat.label}</span>
+            </button>
+          )
+        })}
+      </div>
+      {!pickerItems.length && <p className="gg-empty">ไม่พบท่าที่ตรงกับคำค้น</p>}
 
-      {activeCategory && activeSection && (
-        <div className="anatomy-modal-backdrop" role="dialog" aria-modal="true" onClick={closeModal}>
-          <div className="anatomy-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="anatomy-modal-header">
-              <div className="anatomy-modal-nav">
+      {activityCategories.length > 0 && (
+        <div className="gym-guide-group">
+          <h3 className="gym-guide-group-title">กิจกรรม &amp; คลาส</h3>
+          <div className="gym-guide-pills" role="list">
+            {activityCategories.map((cat) => {
+              const IconComponent = cat.icon
+              return (
                 <button
+                  key={cat.id}
                   type="button"
-                  className="anatomy-nav-btn"
-                  onClick={() => stepCategory(-1)}
-                  aria-label="หมวดก่อนหน้า"
+                  role="listitem"
+                  className="gym-guide-pill"
+                  onClick={() => selectSection(cat.id, cat.sections[0].id)}
                 >
-                  <ChevronLeft size={16} />
+                  <IconComponent size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{cat.label}</span>
                 </button>
-                <span className="anatomy-modal-title">
-                  {activeCategory.label} · คู่มือฝึก · {activeSection.label}
-                </span>
-                <button
-                  type="button"
-                  className="anatomy-nav-btn"
-                  onClick={() => stepCategory(1)}
-                  aria-label="หมวดถัดไป"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
-              <div className="anatomy-modal-actions">
-                <div className="anatomy-view-toggle" role="group" aria-label="มุมมองด้านหน้าและด้านหลัง">
-                  <button
-                    type="button"
-                    className={viewMode === 'front' ? 'is-active' : ''}
-                    onClick={() => setViewMode('front')}
-                  >
-                    ด้านหน้า
-                  </button>
-                  <button
-                    type="button"
-                    className={viewMode === 'back' ? 'is-active' : ''}
-                    onClick={() => setViewMode('back')}
-                  >
-                    ด้านหลัง
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className="anatomy-close-btn"
-                  onClick={closeModal}
-                  aria-label="ปิดหน้าต่าง"
-                >
-                  <X size={18} />
-                </button>
-              </div>
+      {selected && (
+        <div className="gg-detail" role="region" aria-label={selected.sec.label}>
+          <div className="gg-detail-head">
+            <div>
+              <span className="gg-detail-cat">{selected.cat.label}</span>
+              <h3>{selected.sec.label}</h3>
             </div>
-
-            {activeCategory.sections.length > 1 && (
-              <div className="anatomy-subtabs">
-                {activeCategory.sections.map((sec, idx) => (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    className={idx === activeSectionIndex ? 'is-active' : ''}
-                    onClick={() => setActiveSectionIndex(idx)}
-                  >
-                    {sec.label}
-                  </button>
-                ))}
+            <div className="gg-detail-actions">
+              <div className="anatomy-view-toggle" role="group" aria-label="มุมมองด้านหน้าและด้านหลัง">
+                <button type="button" className={viewMode === 'front' ? 'is-active' : ''} onClick={() => setViewMode('front')}>
+                  ด้านหน้า
+                </button>
+                <button type="button" className={viewMode === 'back' ? 'is-active' : ''} onClick={() => setViewMode('back')}>
+                  ด้านหลัง
+                </button>
               </div>
-            )}
+              <button type="button" className="gg-close" onClick={() => setSelectedKey(null)} aria-label="ปิดรายละเอียด">
+                <X size={16} />
+              </button>
+            </div>
+          </div>
 
-            <div className="anatomy-layout">
-              <AnatomyDiagram label={activeSection.label} viewMode={viewMode} zone={activeSection.zone} />
-
-              <div className="anatomy-content">
-                <section className="anatomy-box">
-                  <h4>ท่าแนะนำ</h4>
-                  <ul>
-                    {activeSection.exercises.map((ex) => (
-                      <li key={ex}>{ex}</li>
-                    ))}
-                  </ul>
-                </section>
-
-                <section className="anatomy-box">
-                  <h4>จุดสำคัญ</h4>
-                  <ul>
-                    {activeSection.tips.map((tip) => (
-                      <li key={tip}>{tip}</li>
-                    ))}
-                  </ul>
-                </section>
-              </div>
+          <div className="anatomy-layout">
+            <AnatomyDiagram label={selected.sec.label} viewMode={viewMode} zone={selected.sec.zone} />
+            <div className="anatomy-content">
+              <section className="anatomy-box">
+                <h4>ท่าแนะนำ</h4>
+                <ul>
+                  {selected.sec.exercises.map((ex) => (
+                    <li key={ex}>{ex}</li>
+                  ))}
+                </ul>
+              </section>
+              <section className="anatomy-box">
+                <h4>จุดสำคัญ</h4>
+                <ul>
+                  {selected.sec.tips.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
+              </section>
             </div>
           </div>
         </div>
