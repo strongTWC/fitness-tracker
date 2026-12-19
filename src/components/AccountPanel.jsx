@@ -5,7 +5,7 @@ import {
   fetchDisplayName,
   getCurrentUser,
   onAuthChange,
-  signInWithGitHub,
+  signInWithGoogle,
   signOut,
 } from '../lib/auth'
 import '../account-panel.css'
@@ -52,7 +52,7 @@ export default function AccountPanel() {
 
   async function handleSignIn() {
     setError('')
-    const { error: signInError } = await signInWithGitHub()
+    const { error: signInError } = await signInWithGoogle()
     if (signInError) setError('เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง')
   }
 
@@ -68,9 +68,9 @@ export default function AccountPanel() {
       {!ready && <p>กำลังตรวจสอบการเข้าสู่ระบบ...</p>}
       {ready && !user && (
         <>
-          <p>เข้าสู่ระบบด้วย GitHub การซิงก์คะแนนข้ามเครื่องจะเปิดในขั้นถัดไป ตอนนี้ยังใช้แอปได้โดยไม่ล็อกอิน</p>
+          <p>เข้าสู่ระบบด้วย Google การซิงก์คะแนนข้ามเครื่องจะเปิดในขั้นถัดไป ตอนนี้ยังใช้แอปได้โดยไม่ล็อกอิน</p>
           <button type="button" className="fit-account-button" onClick={handleSignIn}>
-            <LogIn size={16} /> เข้าสู่ระบบด้วย GitHub
+            <LogIn size={16} /> เข้าสู่ระบบด้วย Google
           </button>
         </>
       )}

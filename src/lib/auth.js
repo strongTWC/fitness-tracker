@@ -18,12 +18,12 @@ export function onAuthChange(callback) {
   return () => data.subscription.unsubscribe()
 }
 
-export async function signInWithGitHub() {
+export async function signInWithGoogle() {
   if (!supabase) return { error: new Error('Supabase ยังไม่ได้ตั้งค่า') }
   // กลับมาที่หน้าแอปตาม base path ของ GitHub Pages (/fitness-tracker/ ตอน build)
   const redirectTo = new URL(import.meta.env.BASE_URL, window.location.origin).href
   const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'github',
+    provider: 'google',
     options: { redirectTo },
   })
   return { error }
