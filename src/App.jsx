@@ -502,7 +502,7 @@ function App() {
               </section>
             </div>
 
-            <Guide />
+            <Guide variant="home" />
 
             <footer className="fit-footer" aria-label="ข้อมูลเพิ่มเติม">
               <button type="button" onClick={() => openFooterModal('feedback')}>ความคิดเห็นต่อผู้พัฒนา</button>
@@ -531,7 +531,7 @@ function App() {
           </section>
         )}
 
-        {view === 'guide' && <section className="fit-guide-screen"><Guide /></section>}
+        {view === 'guide' && <section className="fit-guide-screen"><Guide variant="full" /></section>}
         {view === 'profile' && (
           <section className="fit-secondary-view">
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>
