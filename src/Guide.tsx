@@ -317,8 +317,10 @@ function AnatomyDiagram({
   )
 }
 
-export default function Guide() {
+export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' }) {
+  const isFull = variant === 'full'
   const [query, setQuery] = useState('')
+  const [muscleFilter, setMuscleFilter] = useState<string>('all')
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front')
   const trackRef = useRef<HTMLDivElement>(null)
@@ -340,6 +342,20 @@ export default function Guide() {
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [query],
+  )
+
+  const pickerItems = useMemo(
+    () =>
+      categories
+        .filter((cat) => cat.group === 'muscle' && (muscleFilter === 'all' || cat.id === muscleFilter))
+        .flatMap((cat) => cat.sections.map((sec) => ({ cat, sec })))
+        .filter(({ cat, sec }) => matchesQuery(cat, sec)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query, muscleFilter],
+  )
+
+  const activityCategories = categories.filter(
+    (cat) => cat.group === 'activity' && cat.sections.some((sec) => matchesQuery(cat, sec)),
   )
 
   const selected = useMemo(() => {
@@ -415,7 +431,10 @@ export default function Guide() {
               role="listitem"
               className={`gg-tile${selected?.cat.id === cat.id ? ' is-active' : ''}`}
               aria-pressed={selected?.cat.id === cat.id}
-              onClick={() => selectSection(cat.id, cat.sections[0].id)}
+              onClick={() => {
+                if (isFull) setMuscleFilter(cat.id)
+                selectSection(cat.id, cat.sections[0].id)
+              }}
             >
               <img src={groupImages[cat.id]} alt="" loading="lazy" />
               <span>{cat.label}</span>
@@ -429,6 +448,77 @@ export default function Guide() {
           ))}
         </div>
       </div>
+
+      {isFull && (
+        <>
+          <div className="gg-chips" role="group" aria-label="กรองตามกลุ่มกล้ามเนื้อ">
+            <button type="button" className={muscleFilter === 'all' ? 'is-active' : ''} aria-pressed={muscleFilter === 'all'} onClick={() => setMuscleFilter('all')}>
+              ทั้งหมด
+            </button>
+            {categories
+              .filter((cat) => cat.group === 'muscle')
+              .map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={muscleFilter === cat.id ? 'is-active' : ''}
+                  aria-pressed={muscleFilter === cat.id}
+                  onClick={() => setMuscleFilter(cat.id)}
+                >
+                  {cat.label}
+                </button>
+              ))}
+          </div>
+
+          <div className="gg-picker-head">
+            <h3>เลือกท่าฝึก</h3>
+            <span>{pickerItems.length} ท่า</span>
+          </div>
+          <div className="gg-picker-grid" role="list">
+            {pickerItems.map(({ cat, sec }) => {
+              const key = `${cat.id}/${sec.id}`
+              const isActive = selectedKey === key
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="listitem"
+                  className={`gg-picker-card${isActive ? ' is-active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => selectSection(cat.id, sec.id)}
+                >
+                  <span className="gg-picker-name">{sec.label}</span>
+                  <span className="gg-picker-tag">{cat.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          {!pickerItems.length && <p className="gg-empty">ไม่พบท่าที่ตรงกับคำค้น</p>}
+
+          {activityCategories.length > 0 && (
+            <div className="gym-guide-group">
+              <h3 className="gym-guide-group-title">กิจกรรม &amp; คลาส</h3>
+              <div className="gym-guide-pills" role="list">
+                {activityCategories.map((cat) => {
+                  const IconComponent = cat.icon
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="listitem"
+                      className="gym-guide-pill"
+                      onClick={() => selectSection(cat.id, cat.sections[0].id)}
+                    >
+                      <IconComponent size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span>{cat.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       {selected && (
         <div className="gg-detail" role="region" aria-label={selected.sec.label}>
