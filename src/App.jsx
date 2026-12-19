@@ -4,6 +4,7 @@ import {
   LocateFixed, MapPin, Search, UserRound, X, Zap,
 } from 'lucide-react'
 import TopThreeChallenge from './components/TopThreeChallenge'
+import MonthlyGymProgress from './components/MonthlyGymProgress'
 import fitcheckLogo from './assets/fitcheck-logo.png'
 import Guide from './Guide'
 import './geolocation.css'
@@ -361,6 +362,8 @@ function App() {
               <article><MapPin size={16} /><small>เช็คอินเดือนนี้</small><b>{monthlyEntries.length} <em>ครั้ง</em></b></article>
               <article><Flame size={16} /><small>คอมโบต่อเนื่อง</small><b>{combo} <em>วัน</em></b></article>
             </section>
+
+            <MonthlyGymProgress checkins={checkins} />
 
             <div className="fit-home-grid">
               <section className="fit-challenge-card" aria-label="กระดานผู้นำประจำเดือน">
