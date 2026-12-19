@@ -1,0 +1,22 @@
+/* Gym Guide picker: muscle filter chips, compact exercise cards, inline detail panel. */
+.gg-chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px;padding:2px 1px 6px;scrollbar-width:none}
+.gg-chips button{flex:none;border:1px solid #343b35;border-radius:20px;background:#141816;color:#b8c0b7;padding:7px 12px;font-size:12px;white-space:nowrap;cursor:pointer}
+.gg-chips button.is-active{border-color:#a3e635;background:#a3e635;color:#0c120a;font-weight:600}
+.gg-chips button:focus-visible,.gg-picker-card:focus-visible,.gg-close:focus-visible{outline:2px solid #c7f36b;outline-offset:2px}
+.gg-picker-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 8px}
+.gg-picker-head h3{margin:0;font-size:15px;color:#eff3ea}
+.gg-picker-head span{font-size:12px;color:#8f998b}
+.gg-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gg-picker-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:10px 12px;border:1px solid #2c3430;border-radius:10px;background:#101411;color:#eff3ea;text-align:left;cursor:pointer}
+.gg-picker-card:hover{border-color:#4b5c39}
+.gg-picker-card.is-active{border-color:#a3e635;box-shadow:0 0 0 1px #a3e63555}
+.gg-picker-name{font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.gg-picker-tag{font-size:11px;color:#a3e635;background:#182216;border-radius:6px;padding:2px 7px}
+.gg-empty{margin:8px 0;color:#8f998b;font-size:13px}
+.gg-detail{margin-top:14px;padding:14px;border:1px solid #2c3430;border-radius:12px;background:#0d100e}
+.gg-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gg-detail-cat{font-size:11px;color:#a3e635}
+.gg-detail-head h3{margin:2px 0 0;font-size:16px;color:#eff3ea}
+.gg-detail-actions{display:flex;gap:8px;align-items:center}
+.gg-close{display:grid;place-items:center;width:32px;height:32px;border:1px solid #343b35;border-radius:8px;background:#141816;color:#b8c0b7;cursor:pointer}
+@media (max-width:520px){.gg-picker-grid{grid-template-columns:1fr 1fr}}
