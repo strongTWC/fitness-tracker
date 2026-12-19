@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, Check, ChevronDown, Clock3, Dumbbell, Flame,
-  LocateFixed, MapPin, Search, UserRound, X, Zap,
+  LocateFixed, MapPin, Search, UserRound, X,
 } from 'lucide-react'
 import TopThreeChallenge from './components/TopThreeChallenge'
 import { useProfile } from './lib/ProfileProvider.jsx'
-import MonthlyGymProgress from './components/MonthlyGymProgress'
+import MonthlyGymProgress, { currentMonthTarget } from './components/MonthlyGymProgress'
 import fitcheckLogo from './assets/fitcheck-logo.png'
 import Guide from './Guide'
 import './geolocation.css'
@@ -18,6 +18,7 @@ import './checkin-confirmation.css'
 import './local-backup.css'
 import { downloadLocalBackup } from './lib/localBackup'
 import AccountPanel from './components/AccountPanel'
+import './home-light.css'
 
 const CHECKINS_KEY = 'fitcheck-checkins-v1'
 const PLAYERS_KEY = 'fitcheck-challenge-players-v1'
@@ -97,6 +98,13 @@ function getCombo(entries) {
   return streak
 }
 
+function greetingNow() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'สวัสดีตอนเช้า'
+  if (hour < 17) return 'สวัสดีตอนบ่าย'
+  return 'สวัสดีตอนเย็น'
+}
+
 function MyAvatar({ className = 'fit-avatar' }) {
   const { avatarUrl } = useProfile()
   return avatarUrl
@@ -124,6 +132,7 @@ function App() {
   const [footerModal, setFooterModal] = useState(null)
   const [formNotice, setFormNotice] = useState('')
   const [activeIndex, setActiveIndex] = useState(-1)
+  const [, setTargetVersion] = useState(0) // re-render when the monthly target changes
   const gymComboRef = useRef(null)
   const gymInputRef = useRef(null)
 
@@ -144,6 +153,9 @@ function App() {
     return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()
   })
   const monthlyPoints = monthlyEntries.reduce((sum, entry) => sum + (Number(entry.points) || 0), 0)
+  const monthDays = new Set(monthlyEntries.map((entry) => new Date(entry.timestamp).toDateString())).size
+  const monthTarget = currentMonthTarget()
+  const monthRingPct = monthTarget ? Math.min(100, (monthDays / monthTarget) * 100) : 0
 
   const recentGyms = useMemo(() => {
     const seen = new Set()
@@ -341,7 +353,7 @@ function App() {
     : footerModal === 'suggestion' ? 'แจ้งเพิ่มสาขายิม' : 'กติกา & การคิดคะแนน'
 
   return (
-    <div className="fit-app">
+    <div className={`fit-app ${view === 'home' ? 'is-home-light' : ''}`}>
       <aside className="fit-sidebar">
         <a className="fit-brand" href="#home" onClick={(event) => { event.preventDefault(); setView('home') }}>
           <img className="fit-brand-logo" src={fitcheckLogo} alt="FitCheck" />
@@ -363,23 +375,62 @@ function App() {
         </header>
 
         {view === 'home' && (
-          <div className="fit-content">
-            <header className="fit-welcome">
-              <div>
-                <div className="fit-eyebrow"><span /> DAILY MOVEMENT</div>
-                <h1>ไปขยับร่างกายกัน</h1>
-                <p>เช็คอินที่ยิม เก็บคะแนน และขยับอันดับของคุณ</p>
-              </div>
-                <span className="fit-date">{new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}</span>
+          <div className="fit-content hv">
+            <header className="hv-top">
+              <MyAvatar className="hv-avatar" />
+              <button type="button" className="hv-icon-btn" aria-label="ค้นหาสาขายิม" onClick={() => gymInputRef.current?.focus()}>
+                <Search size={18} aria-hidden="true" />
+              </button>
             </header>
 
-            <section className="fit-stats" aria-label="สรุปกิจกรรม">
-              <article><Zap size={16} /><small>คะแนนสะสมเดือนนี้</small><b>{monthlyPoints} <em>PTS</em></b></article>
-              <article><MapPin size={16} /><small>เช็คอินเดือนนี้</small><b>{monthlyEntries.length} <em>ครั้ง</em></b></article>
-              <article><Flame size={16} /><small>คอมโบต่อเนื่อง</small><b>{combo} <em>วัน</em></b></article>
+            <div className="hv-greeting">
+              <h1>{greetingNow()}, {displayName || 'Tanawat'}</h1>
+              <p>{new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            </div>
+
+            <section className="hv-activity" aria-label="สรุปเดือนนี้">
+              <div className="hv-ring-wrap">
+                <div className="hv-ring">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle className="hv-ring-track" cx="60" cy="60" r="50" />
+                    <circle className="hv-ring-fill" cx="60" cy="60" r="50" style={{ strokeDashoffset: 314.16 * (1 - monthRingPct / 100) }} />
+                  </svg>
+                  <div className="hv-ring-text"><b>{monthDays}</b><small>{monthTarget ? `/ ${monthTarget} วัน` : 'วัน'}</small></div>
+                </div>
+              </div>
+              <ul className="hv-stats">
+                <li><small>คะแนนเดือนนี้</small><b>{monthlyPoints}<em> PTS</em></b></li>
+                <li><small>เช็คอินเดือนนี้</small><b>{monthlyEntries.length}<em> ครั้ง</em></b></li>
+                <li><small>คอมโบ</small><b>{combo}<em> วัน</em></b></li>
+              </ul>
             </section>
 
-            <MonthlyGymProgress checkins={checkins} />
+            <MonthlyGymProgress checkins={checkins} onChange={() => setTargetVersion((version) => version + 1)} />
+
+            <section className="hv-section" aria-labelledby="hv-recent-title">
+              <div className="hv-section-head">
+                <h2 id="hv-recent-title">เช็คอินล่าสุด</h2>
+                <button type="button" onClick={() => setView('activity')}>ดูทั้งหมด</button>
+              </div>
+              <ul className="hv-list">
+                {checkins.slice(0, 3).map((entry) => (
+                  <li className="hv-row" key={entry.id}>
+                    <span className="hv-check" aria-hidden="true"><Check size={14} /></span>
+                    <span className="hv-row-body">
+                      <b>{entry.gymName}</b>
+                      <small>{new Date(entry.timestamp).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {entry.distance}</small>
+                    </span>
+                    <span className="hv-pts">+{entry.points}</span>
+                  </li>
+                ))}
+                {!checkins.length && (
+                  <li className="hv-row hv-row-empty">
+                    <span className="hv-check hv-check-muted" aria-hidden="true"><Dumbbell size={14} /></span>
+                    <span className="hv-row-body"><b>ยังไม่มีการเช็คอิน</b><small>เลือกสาขาด้านล่างแล้วเช็คอินได้เลย</small></span>
+                  </li>
+                )}
+              </ul>
+            </section>
 
             <div className="fit-home-grid">
               <section className="fit-challenge-card" aria-label="กระดานผู้นำประจำเดือน">
@@ -502,7 +553,9 @@ function App() {
               </section>
             </div>
 
-            <Guide variant="home" />
+            <div className="hv-guide">
+              <Guide variant="home" />
+            </div>
 
             <footer className="fit-footer" aria-label="ข้อมูลเพิ่มเติม">
               <button type="button" onClick={() => openFooterModal('feedback')}>ความคิดเห็นต่อผู้พัฒนา</button>

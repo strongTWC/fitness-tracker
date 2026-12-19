@@ -1,0 +1,761 @@
+/* Home screen: light theme (Home view only). Scoped to .is-home-light, set on .fit-app while view === 'home'.
+   Palette: bg #F2F2EF, cards #FFF, text #111, muted #6E6E75 (4.5:1+ on white/bg),
+   brand #F2704F for decoration only; #C2410C for text-bearing buttons (white on it is ~5.2:1). */
+
+:root:has(.is-home-light) {
+  color-scheme: light;
+  background: #F2F2EF;
+}
+
+:root:has(.is-home-light) body,
+:root:has(.is-home-light) #root {
+  background: #F2F2EF;
+}
+
+.fit-app.is-home-light {
+  min-height: 100dvh;
+  background: #F2F2EF;
+  color: #111111;
+  font-family: Inter, 'Noto Sans Thai', system-ui, sans-serif;
+}
+
+.is-home-light .fit-sidebar,
+.is-home-light .fit-topbar {
+  display: none !important;
+}
+
+.is-home-light .fit-main {
+  margin-left: 0 !important;
+  min-height: 100dvh;
+}
+
+/* Layout */
+.is-home-light .hv {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 18px 20px 132px;
+  box-sizing: border-box;
+}
+
+.is-home-light .hv *,
+.is-home-light .hv *::before,
+.is-home-light .hv *::after {
+  box-sizing: border-box;
+}
+
+.is-home-light .hv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.is-home-light .hv .hv-avatar,
+.is-home-light .hv .hv-avatar.fit-avatar-initial {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #C2410C;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  border: 0;
+}
+
+.is-home-light .hv-icon-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111111;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.is-home-light .hv-greeting h1 {
+  margin: 22px 0 2px;
+  color: #111111;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+}
+
+.is-home-light .hv-greeting p {
+  margin: 0;
+  color: #6E6E75;
+  font-size: 14px;
+}
+
+/* Activity card */
+.is-home-light .hv-activity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.is-home-light .hv-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.is-home-light .hv-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.is-home-light .hv-ring-track {
+  fill: none;
+  stroke: #ECECE8;
+  stroke-width: 12;
+}
+
+.is-home-light .hv-ring-fill {
+  fill: none;
+  stroke: #F2704F;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 314.16;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.is-home-light .hv-ring-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.is-home-light .hv-ring-text b {
+  color: #111111;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.is-home-light .hv-ring-text small {
+  margin-top: 4px;
+  color: #6E6E75;
+  font-size: 12px;
+}
+
+.is-home-light .hv-stats {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.is-home-light .hv-stats li {
+  display: grid;
+  gap: 1px;
+}
+
+.is-home-light .hv-stats small {
+  color: #6E6E75;
+  font-size: 12px;
+}
+
+.is-home-light .hv-stats b {
+  color: #111111;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.is-home-light .hv-stats em {
+  color: #6E6E75;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Section headings and list rows */
+.is-home-light .hv-section {
+  margin-top: 22px;
+}
+
+.is-home-light .hv-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.is-home-light .hv-section-head h2 {
+  margin: 0;
+  color: #111111;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.is-home-light .hv-section-head button {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #6E6E75;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.is-home-light .hv-list {
+  display: grid;
+  margin: 0;
+  padding: 6px 16px;
+  list-style: none;
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.is-home-light .hv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ECECE8;
+}
+
+.is-home-light .hv-row:last-child {
+  border-bottom: 0;
+}
+
+.is-home-light .hv-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.is-home-light .hv-check-muted {
+  background: #ECECE8;
+  color: #6E6E75;
+}
+
+.is-home-light .hv-row-body {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.is-home-light .hv-row-body b {
+  overflow: hidden;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-home-light .hv-row-body small {
+  color: #6E6E75;
+  font-size: 12px;
+}
+
+.is-home-light .hv-pts {
+  flex: none;
+  color: #C2410C;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Monthly gym progress card (component restyled) */
+.is-home-light .mgp-card {
+  margin: 16px 0 0;
+  padding: 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.is-home-light .mgp-eyebrow {
+  color: #6E6E75;
+}
+
+.is-home-light .mgp-head h2 {
+  margin-top: 6px;
+  color: #111111;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.is-home-light .mgp-chip {
+  border-color: #E3E3DE;
+  background: #ffffff;
+  color: #6E6E75;
+}
+
+.is-home-light .mgp-percent {
+  color: #111111;
+}
+
+.is-home-light .mgp-unit {
+  color: #6E6E75;
+}
+
+.is-home-light .mgp-track {
+  background: #ECECE8;
+}
+
+.is-home-light .mgp-fill {
+  background: #F2704F;
+}
+
+.is-home-light .mgp-count span {
+  color: #111111;
+}
+
+.is-home-light .mgp-count small,
+.is-home-light .mgp-hint,
+.is-home-light .mgp-custom label {
+  color: #6E6E75;
+}
+
+.is-home-light .mgp-edit {
+  color: #C2410C;
+}
+
+.is-home-light .mgp-warn,
+.is-home-light .mgp-error {
+  color: #B42318;
+}
+
+.is-home-light .mgp-presets button {
+  border: 0;
+  background: #F2F2EF;
+  color: #111111;
+}
+
+.is-home-light .mgp-presets button.active {
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.is-home-light .mgp-custom input {
+  border: 1px solid #E3E3DE;
+  background: #F7F7F5;
+  color: #111111;
+}
+
+.is-home-light .mgp-custom button {
+  border: 0;
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.is-home-light .mgp-custom .mgp-cancel {
+  background: #F2F2EF;
+  color: #111111;
+}
+
+/* Two stacked cards: leaderboard + check-in picker */
+.is-home-light .fit-home-grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.is-home-light .fit-challenge-card,
+.is-home-light .fit-gym-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: none;
+  color: #111111;
+}
+
+.is-home-light .fit-eyebrow {
+  color: #6E6E75;
+}
+
+.is-home-light .fit-eyebrow span {
+  background: #F2704F;
+}
+
+.is-home-light .fit-card-heading h2 {
+  color: #111111;
+}
+
+.is-home-light .fit-card-heading > span {
+  color: #C2410C;
+}
+
+.is-home-light .lb-avatar {
+  border-color: #F2F2EF;
+  background: #ECECE8;
+}
+
+.is-home-light .lb-slot-1 .lb-avatar {
+  border-color: #F2704F;
+}
+
+.is-home-light .lb-initial {
+  background: #FBE3DB;
+  color: #C2410C;
+}
+
+.is-home-light .lb-crown {
+  color: #F2704F;
+}
+
+.is-home-light .lb-rank-badge {
+  background: #ECECE8;
+  color: #111111;
+}
+
+.is-home-light .lb-slot-1 .lb-rank-badge {
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.is-home-light .lb-slot-name,
+.is-home-light .lb-row-name,
+.is-home-light .lb-slot-pts {
+  color: #111111;
+}
+
+.is-home-light .lb-slot-1 .lb-slot-pts {
+  color: #C2410C;
+}
+
+.is-home-light .lb-slot-pts small,
+.is-home-light .lb-row-gym,
+.is-home-light .lb-row-rank {
+  color: #6E6E75;
+}
+
+.is-home-light .lb-base {
+  border-color: #ECECE8;
+  background: #F7F7F5;
+}
+
+.is-home-light .lb-slot-1 .lb-base {
+  border-color: #F9D2C4;
+  background: #FDEEE8;
+}
+
+.is-home-light .lb-list,
+.is-home-light .lb-row {
+  border-color: #ECECE8;
+}
+
+.is-home-light .lb-row-avatar {
+  border-color: #E3E3DE;
+  background: #F2F2EF;
+}
+
+.is-home-light .lb-row-pts {
+  color: #111111;
+}
+
+.is-home-light .lb-row-pts small {
+  color: #C2410C;
+}
+
+.is-home-light .lb-me .lb-slot-name,
+.is-home-light .lb-row.lb-me .lb-row-name {
+  color: #C2410C;
+}
+
+.is-home-light .lb-row.lb-me {
+  background: #FDF1EC;
+}
+
+.is-home-light .fit-rank-gap {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #F7F7F5;
+  color: #6E6E75;
+  font-size: 13px;
+}
+
+.is-home-light .fit-simulate {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px dashed #D6D6D0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6E6E75;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.is-home-light .fit-gym-selected {
+  padding: 14px;
+  border-radius: 16px;
+  background: #FDF1EC;
+}
+
+.is-home-light .fit-gym-selected-copy b {
+  color: #111111;
+}
+
+.is-home-light .fit-gym-selected-copy small {
+  color: #6E6E75;
+}
+
+.is-home-light .fit-gym-icon {
+  background: #ffffff;
+  color: #C2410C;
+}
+
+.is-home-light .fit-primary-checkin {
+  border: 0;
+  border-radius: 999px;
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.is-home-light .fit-primary-checkin span {
+  color: #ffffff;
+}
+
+.is-home-light .fit-primary-checkin.disabled {
+  background: #E3E3DE;
+  color: #6E6E75;
+}
+
+.is-home-light .fit-combobox-input {
+  border: 1px solid #E3E3DE;
+  border-radius: 14px;
+  background: #F7F7F5;
+  color: #111111;
+}
+
+.is-home-light .fit-combobox-input input {
+  color: #111111;
+  background: transparent;
+}
+
+.is-home-light .fit-combobox-input input::placeholder {
+  color: #6E6E75;
+}
+
+.is-home-light .fit-combobox-input svg {
+  color: #6E6E75;
+}
+
+.is-home-light .fit-gym-dropdown {
+  border: 1px solid #E3E3DE;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+.is-home-light .fit-location,
+.is-home-light .fit-brand-filters button {
+  border: 0;
+  background: #F2F2EF;
+  color: #111111;
+}
+
+.is-home-light .fit-brand-filters button.active {
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.is-home-light .fit-gym-group-label {
+  color: #6E6E75;
+}
+
+.is-home-light .fit-gym-option {
+  color: #111111;
+}
+
+.is-home-light .fit-gym-option.active {
+  background: #F7F7F5;
+}
+
+.is-home-light .fit-gym-option.selected {
+  background: #FDF1EC;
+}
+
+.is-home-light .fit-gym-option-text small {
+  color: #6E6E75;
+}
+
+.is-home-light .fit-gym-option > strong,
+.is-home-light .fit-gym-badge {
+  color: #C2410C;
+}
+
+.is-home-light .fit-notice,
+.is-home-light .fit-empty,
+.is-home-light .fit-gym-empty {
+  color: #6E6E75;
+}
+
+/* Gym Guide block on Home (component internals keep their own markup) */
+.is-home-light .hv-guide {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.is-home-light .hv-guide .gym-guide-title {
+  color: #111111;
+}
+
+.is-home-light .hv-guide .gym-guide-kicker {
+  color: #6E6E75;
+}
+
+.is-home-light .hv-guide .gym-guide-search {
+  border: 0;
+  background: #F2F2EF;
+  color: #111111;
+}
+
+/* Footer links */
+.is-home-light .fit-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 24px;
+}
+
+.is-home-light .fit-footer button {
+  border: 0;
+  background: none;
+  color: #6E6E75;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Floating pill bottom nav: brand pill for the active tab, grey outline icons otherwise */
+.is-home-light .fit-mobile-nav {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: grid;
+  width: min(calc(100% - 32px), 360px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateX(-50%);
+}
+
+.is-home-light .fit-mobile-nav button {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6E6E75;
+  cursor: pointer;
+}
+
+.is-home-light .fit-mobile-nav button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.is-home-light .fit-mobile-nav button.active {
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.is-home-light .fit-mobile-nav button.active span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Guide carousel inside the light card: keep it inside the column and use light tiles */
+.is-home-light .hv-guide {
+  min-width: 0;
+  overflow: hidden;
+  contain: inline-size;
+}
+
+.is-home-light .hv-guide .gg-carousel,
+.is-home-light .hv-guide .gg-track {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.is-home-light .hv-guide .gg-tile {
+  border: 0;
+  background: #F2F2EF;
+  color: #111111;
+}
+
+.is-home-light .hv-guide .gg-tile.is-active {
+  background: #FDEEE8;
+  box-shadow: inset 0 0 0 2px #C2410C;
+}
+
+.is-home-light .hv-guide .gg-arrows button {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #E3E3DE;
+}
+
+.is-home-light .hv-guide .gg-empty,
+.is-home-light .hv-guide .gg-carousel-head,
+.is-home-light .hv-guide .gg-dots span {
+  color: #6E6E75;
+}
+
+.is-home-light .hv-guide .gg-dots span {
+  background: #D6D6D0;
+}
+
+.is-home-light .hv-guide .gg-dots span.is-active {
+  background: #C2410C;
+}
+
+/* Single column on every width (the older desktop two-column grid squeezed the check-in panel) */
+.is-home-light .fit-home-grid,
+.is-home-light .fit-content.hv .fit-home-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 16px;
+}
