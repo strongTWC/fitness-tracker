@@ -3,7 +3,10 @@ import { Crown } from 'lucide-react'
 import '../leaderboard-podium.css'
 
 const isMePlayer = (player) => Boolean(player.isMe || player.id === 'tanawat' || player.name === 'Tanawat')
-const displayName = (player) => (isMePlayer(player) ? 'Tanawat (คุณ)' : player.name?.trim() || 'ผู้เล่น')
+const displayName = (player) => {
+  const name = player.name?.trim() || 'ผู้เล่น'
+  return isMePlayer(player) ? `${name} (คุณ)` : name
+}
 const pointsOf = (player) => Number(player.pts) || 0
 
 function Avatar({ player, name, className }) {
