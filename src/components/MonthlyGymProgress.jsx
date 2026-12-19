@@ -19,6 +19,12 @@ function daysInMonth(monthKey) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate()
 }
 
+// Target for the current Bangkok month (0 when not set). Used by Home's activity ring.
+export function currentMonthTarget() {
+  const monthKey = bangkokDay(new Date()).slice(0, 7)
+  return Math.min(Number(readTargets()[monthKey]) || 0, daysInMonth(monthKey))
+}
+
 function readTargets() {
   try {
     const value = JSON.parse(localStorage.getItem(MONTHLY_TARGETS_KEY) || 'null')
@@ -28,7 +34,7 @@ function readTargets() {
   }
 }
 
-export default function MonthlyGymProgress({ checkins = [] }) {
+export default function MonthlyGymProgress({ checkins = [], onChange }) {
   const now = new Date()
   const todayKey = bangkokDay(now)
   const monthKey = todayKey.slice(0, 7)
@@ -76,6 +82,7 @@ export default function MonthlyGymProgress({ checkins = [] }) {
     setEditing(false)
     try {
       localStorage.setItem(MONTHLY_TARGETS_KEY, JSON.stringify(next))
+      onChange?.()
     } catch {
       setError('บันทึกเป้าหมายในเบราว์เซอร์ไม่ได้')
     }
