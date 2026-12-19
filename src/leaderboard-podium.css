@@ -6,7 +6,9 @@
 .lb-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);color:#a3e635}
 
 .lb-avatar-wrap{position:relative;width:56px;height:56px;margin-bottom:8px}
-.lb-slot-1 .lb-avatar-wrap{width:68px;height:68px}
+.lb-slot-1 .lb-avatar-wrap{width:72px;height:72px}
+.lb-slot-2 .lb-avatar-wrap{width:62px;height:62px}
+.lb-slot-3 .lb-avatar-wrap{width:54px;height:54px}
 .lb-avatar{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #3a4539;background:#141816}
 .lb-slot-1 .lb-avatar{border-color:#a3e635}
 .lb-initial{display:grid;place-items:center;background:#263226;color:#a3e635;font-size:20px;font-weight:700}
@@ -41,7 +43,9 @@
 @media (max-width:390px){
   .lb-podium{gap:4px}
   .lb-avatar-wrap{width:48px;height:48px}
-  .lb-slot-1 .lb-avatar-wrap{width:58px;height:58px}
+  .lb-slot-1 .lb-avatar-wrap{width:60px;height:60px}
+  .lb-slot-2 .lb-avatar-wrap{width:52px;height:52px}
+  .lb-slot-3 .lb-avatar-wrap{width:46px;height:46px}
   .lb-slot-name{font-size:10px}
   .lb-base{height:28px}
   .lb-slot-1 .lb-base{height:44px}

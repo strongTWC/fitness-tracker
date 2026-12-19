@@ -4,6 +4,8 @@ import {
   LocateFixed, MapPin, Search, UserRound, X, Zap,
 } from 'lucide-react'
 import TopThreeChallenge from './components/TopThreeChallenge'
+import { useProfile } from './lib/ProfileProvider.jsx'
+import MonthlyGymProgress from './components/MonthlyGymProgress'
 import fitcheckLogo from './assets/fitcheck-logo.png'
 import Guide from './Guide'
 import './geolocation.css'
@@ -13,6 +15,9 @@ import './challenge-home.css'
 import './home-final.css'
 import './home-layout.css'
 import './checkin-confirmation.css'
+import './local-backup.css'
+import { downloadLocalBackup } from './lib/localBackup'
+import AccountPanel from './components/AccountPanel'
 
 const CHECKINS_KEY = 'fitcheck-checkins-v1'
 const PLAYERS_KEY = 'fitcheck-challenge-players-v1'
@@ -92,10 +97,22 @@ function getCombo(entries) {
   return streak
 }
 
+function MyAvatar({ className = 'fit-avatar' }) {
+  const { avatarUrl } = useProfile()
+  return avatarUrl
+    ? <img src={avatarUrl} alt="" className={className} />
+    : <span className={`${className} fit-avatar-initial`}>T</span>
+}
+
 function App() {
   const [view, setView] = useState('home')
+  const { displayName, avatarUrl } = useProfile()
+  // รูปและชื่อจากบัญชีที่ล็อกอิน แทนที่แถว "คุณ" ใน leaderboard
   const [checkins, setCheckins] = useState(() => readArray(CHECKINS_KEY))
   const [players, setPlayers] = useState(() => readArray(PLAYERS_KEY, initialPlayers))
+  const rankedPlayers = players.map((player) => (player.isMe
+    ? { ...player, name: displayName || player.name, avatarUrl: avatarUrl || undefined }
+    : player))
   const [selectedGymId, setSelectedGymId] = useState(null)
   const [gymListOpen, setGymListOpen] = useState(false)
   const [confirmGym, setConfirmGym] = useState(null)
@@ -333,7 +350,7 @@ function App() {
         <nav className="fit-nav">{nav}</nav>
         <div className="fit-sidebar-bottom">
           <div className="fit-streak"><Flame size={17} /><span><b>คอมโบต่อเนื่อง</b><small>{combo} วัน</small></span></div>
-          <div className="fit-user"><span className="fit-avatar fit-avatar-initial">T</span><b>Tanawat</b></div>
+          <div className="fit-user"><MyAvatar /><b>{displayName || 'Tanawat'}</b></div>
         </div>
       </aside>
 
@@ -341,7 +358,7 @@ function App() {
         <header className="fit-topbar">
           <div><span className="fit-topbar-brand"><img className="fit-topbar-logo" src={fitcheckLogo} alt="FitCheck" /><span>FitCheck</span></span><i>/</i><b>{navItems.find((item) => item.id === view)?.label}</b></div>
           <button type="button" className="fit-topbar-profile" onClick={() => setView('profile')}>
-            <span className="fit-avatar fit-avatar-initial">T</span> Tanawat
+            <MyAvatar /> {displayName || 'Tanawat'}
           </button>
         </header>
 
@@ -362,13 +379,15 @@ function App() {
               <article><Flame size={16} /><small>คอมโบต่อเนื่อง</small><b>{combo} <em>วัน</em></b></article>
             </section>
 
+            <MonthlyGymProgress checkins={checkins} />
+
             <div className="fit-home-grid">
               <section className="fit-challenge-card" aria-label="กระดานผู้นำประจำเดือน">
                 <header className="fit-card-heading">
                   <div><div className="fit-eyebrow">MONTHLY GYM CHALLENGE</div><h2>Top 3 นักเข้ายิม</h2></div>
                   <span>เช็คอิน +20 PTS</span>
                 </header>
-                <TopThreeChallenge players={players} onSimulateFriendCheckin={simulateFriendCheckin} />
+                <TopThreeChallenge players={rankedPlayers} onSimulateFriendCheckin={simulateFriendCheckin} />
               </section>
 
               <section className="fit-gym-panel" aria-labelledby="selected-gym-title">
@@ -517,7 +536,13 @@ function App() {
           <section className="fit-secondary-view">
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>
             <h1>โปรไฟล์ของฉัน</h1>
-            <article className="fit-profile-card"><span className="fit-avatar fit-avatar-initial">T</span><div><h2>Tanawat</h2><p>{checkins.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
+            <article className="fit-profile-card"><MyAvatar className="fit-profile-photo" /><div><h2>{displayName || 'Tanawat'}</h2><p>{checkins.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
+            <AccountPanel />
+            <section className="fit-backup-panel" aria-labelledby="backup-title">
+              <h2 id="backup-title">สำรองข้อมูล</h2>
+              <p>ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ดาวน์โหลดไฟล์ JSON เก็บไว้ก่อนเปลี่ยนเครื่องหรือล้างแคช</p>
+              <button type="button" className="fit-backup-button" onClick={downloadLocalBackup}>ส่งออกข้อมูลเป็น JSON</button>
+            </section>
           </section>
         )}
       </main>

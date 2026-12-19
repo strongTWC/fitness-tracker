@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react'
 import './guide-anatomy.css'
+import './gym-guide-base.css'
 import './gym-guide-picker.css'
 import chestImg from './assets/guide/chest.png'
 import shouldersImg from './assets/guide/shoulders.png'
