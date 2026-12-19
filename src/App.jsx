@@ -16,6 +16,7 @@ import './home-layout.css'
 import './checkin-confirmation.css'
 import './local-backup.css'
 import { downloadLocalBackup } from './lib/localBackup'
+import AccountPanel from './components/AccountPanel'
 
 const CHECKINS_KEY = 'fitcheck-checkins-v1'
 const PLAYERS_KEY = 'fitcheck-challenge-players-v1'
@@ -523,6 +524,7 @@ function App() {
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>
             <h1>โปรไฟล์ของฉัน</h1>
             <article className="fit-profile-card"><span className="fit-avatar fit-avatar-initial">T</span><div><h2>Tanawat</h2><p>{checkins.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
+            <AccountPanel />
             <section className="fit-backup-panel" aria-labelledby="backup-title">
               <h2 id="backup-title">สำรองข้อมูล</h2>
               <p>ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ดาวน์โหลดไฟล์ JSON เก็บไว้ก่อนเปลี่ยนเครื่องหรือล้างแคช</p>
