@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
-import { LogIn, LogOut } from 'lucide-react'
+import { LogIn, LogOut, Pencil } from 'lucide-react'
 import {
   authAvailable,
-  fetchDisplayName,
   getCurrentUser,
   onAuthChange,
   signInWithGoogle,
   signOut,
 } from '../lib/auth'
+import { avatarPublicUrl, fetchProfile } from '../lib/profile'
+import ProfileEditor from './ProfileEditor'
 import '../account-panel.css'
 
 export default function AccountPanel() {
   const [user, setUser] = useState(null)
-  const [displayName, setDisplayName] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [ready, setReady] = useState(!authAvailable)
+  const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -38,11 +40,11 @@ export default function AccountPanel() {
   useEffect(() => {
     let active = true
     if (!user) {
-      setDisplayName(null)
+      setProfile(null)
       return undefined
     }
-    fetchDisplayName(user.id).then((name) => {
-      if (active) setDisplayName(name)
+    fetchProfile(user.id).then((data) => {
+      if (active) setProfile(data)
     })
     return () => { active = false }
   }, [user])
@@ -58,9 +60,17 @@ export default function AccountPanel() {
 
   async function handleSignOut() {
     setError('')
+    setEditing(false)
     const { error: signOutError } = await signOut()
     if (signOutError) setError('ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง')
   }
+
+  function handleSaved(changes) {
+    setProfile((current) => ({ ...current, ...changes }))
+  }
+
+  const name = profile?.display_name || 'ผู้เล่น'
+  const avatarUrl = avatarPublicUrl(profile?.avatar_path)
 
   return (
     <section className="fit-account-panel" aria-labelledby="account-title">
@@ -76,10 +86,28 @@ export default function AccountPanel() {
       )}
       {ready && user && (
         <>
-          <p>เข้าสู่ระบบอยู่ในชื่อ <b>{displayName || 'ผู้เล่น'}</b></p>
-          <button type="button" className="fit-account-button secondary" onClick={handleSignOut}>
-            <LogOut size={16} /> ออกจากระบบ
-          </button>
+          <div className="fit-account-identity">
+            {avatarUrl
+              ? <img src={avatarUrl} alt="" className="fit-account-avatar" />
+              : <span className="fit-account-avatar fit-account-avatar-initial" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
+            <p>เข้าสู่ระบบอยู่ในชื่อ <b>{name}</b></p>
+          </div>
+          <div className="fit-account-actions">
+            <button type="button" className="fit-account-button secondary" onClick={() => setEditing((value) => !value)}>
+              <Pencil size={16} /> {editing ? 'ปิดการแก้ไข' : 'แก้ไขโปรไฟล์'}
+            </button>
+            <button type="button" className="fit-account-button secondary" onClick={handleSignOut}>
+              <LogOut size={16} /> ออกจากระบบ
+            </button>
+          </div>
+          {editing && profile && (
+            <ProfileEditor
+              userId={user.id}
+              displayName={profile.display_name}
+              avatarPath={profile.avatar_path}
+              onSaved={handleSaved}
+            />
+          )}
         </>
       )}
       {error && <p className="fit-account-error" role="alert">{error}</p>}
