@@ -1,0 +1,23 @@
+/* Base styles for Gym Guide markup in Guide.tsx (classes were unstyled on main). */
+.gym-guide-section{display:grid;gap:14px;margin-top:8px}
+.gym-guide-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.gym-guide-kicker{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:1.4px;color:#838d7f;text-transform:uppercase}
+.gym-guide-title{margin:5px 0 0;font-size:17px;letter-spacing:-.3px;font-weight:700}
+.gym-guide-search{display:flex;align-items:center;gap:9px;height:40px;padding:0 12px;border:1px solid #30382e;border-radius:8px;background:var(--panel);color:var(--muted);min-width:0}
+.gym-guide-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#eaf0e5;font-size:12px;text-overflow:ellipsis}
+.gym-guide-search input::placeholder{color:#737d70;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.gym-guide-search:focus-within{border-color:var(--lime)}
+.gym-guide-clear{display:grid;place-items:center;width:24px;height:24px;flex:none;border:0;border-radius:6px;background:#1f261e;color:var(--muted);cursor:pointer}
+.gym-guide-group{display:grid;gap:9px}
+.gym-guide-group-title{margin:0;font-size:12px;font-weight:600;color:#aab3a4}
+.gym-guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.gym-guide-card{display:grid;justify-items:center;gap:8px;padding:14px 8px;border:1px solid #2b332a;border-radius:10px;background:var(--panel);color:#e8ede4;cursor:pointer;transition:border-color .15s,background .15s}
+.gym-guide-card:hover{border-color:#4d5d43;background:#1a2119}
+.gym-guide-card-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#222b20;color:var(--lime)}
+.gym-guide-card-label{font-size:11px;font-weight:600;text-align:center;line-height:1.4}
+.gym-guide-pills{display:flex;flex-wrap:wrap;gap:7px}
+.gym-guide-pill{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:8px 12px;border:1px solid #3a4437;border-radius:20px;background:var(--panel);color:#d5dccd;font-size:11px;cursor:pointer;white-space:nowrap}
+.gym-guide-pill svg{color:var(--lime);flex:none}
+.gym-guide-pill:hover{border-color:#718650;color:#f2f4ef}
+.gym-guide-card:focus-visible,.gym-guide-pill:focus-visible,.gym-guide-clear:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:680px){.gym-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gym-guide-pill{font-size:10px;padding:7px 10px}}

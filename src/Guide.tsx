@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react'
 import './guide-anatomy.css'
+import './gym-guide-base.css'
 import './gym-guide-picker.css'
 
 export interface GuideSection {
