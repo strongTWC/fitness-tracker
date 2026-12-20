@@ -609,7 +609,7 @@ function App() {
         )}
       </main>
 
-      <div className="fit-tabbar-host" data-theme="light">
+      <div className="fit-tabbar-host" data-theme={theme}>
         <TabBar label="เมนูด้านล่าง" tabs={mobileTabs} value={view} onChange={setView} />
       </div>
 
