@@ -1,14 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LogIn, Loader2 } from 'lucide-react'
 import { authAvailable, signInWithGoogle } from '../lib/auth'
 import fitcheckLogo from '../assets/fitcheck-logo.png'
 import '../sign-up.css'
 
+const SIGN_IN_FAILED = 'สร้างบัญชีไม่สำเร็จ กรุณาลองอีกครั้ง'
+
+// ถ้าล็อกอินล้มเหลวตอนกลับมาจาก Google, Supabase จะใส่ ?error=... ใน URL
+// (ถ้าไม่อ่านตรงนี้ ผู้ใช้จะเห็นหน้าเดิมเฉย ๆ โดยไม่รู้ว่าล้มเหลว)
+function readCallbackError() {
+  return new URLSearchParams(window.location.search).has('error') ? SIGN_IN_FAILED : ''
+}
+
 // หน้าสร้างบัญชี: ใช้ Google OAuth เท่านั้น (ตรงกับ AccountPanel และ auth.js)
 // ถ้ายังไม่ได้ตั้งค่า Supabase จะไม่แสดงอะไรเลย แอปทำงานบน localStorage ตามเดิม
 export default function SignUp({ onSkip }) {
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(readCallbackError)
+
+  useEffect(() => {
+    // ลบ error ออกจาก URL เพื่อไม่ให้ข้อความค้างเมื่อรีเฟรช
+    if (error) window.history.replaceState(null, '', window.location.pathname)
+  }, [error])
 
   if (!authAvailable) return null
 
@@ -19,7 +32,7 @@ export default function SignUp({ onSkip }) {
     const { error: signInError } = await signInWithGoogle()
     // สำเร็จแล้วเบราว์เซอร์จะ redirect ออกไป จึงมีเฉพาะกรณี error ที่กลับมาที่นี่
     if (signInError) {
-      setError('สร้างบัญชีไม่สำเร็จ กรุณาลองอีกครั้ง')
+      setError(SIGN_IN_FAILED)
       setBusy(false)
     }
   }

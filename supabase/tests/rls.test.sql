@@ -55,7 +55,7 @@ select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111
 
 do $$ begin
   assert (select count(*) from public.checkins) = 2, 'Alice ควรเห็นเฉพาะเช็คอินของตัวเอง (2 แถว)';
-  assert (select count(*) from public.profiles) = 2, 'ทุกคนที่ล็อกอินควรเห็นชื่อของทุกคนได้';
+  assert (select count(*) from public.profiles) = 1, 'Alice ควรเห็นเฉพาะโปรไฟล์ของตัวเอง (0003)';
   assert (select count(*) from public.gyms) = 8, 'ควรอ่านสาขาได้ 8 แถว';
   assert (select count(*) from public.monthly_targets) = 0, 'Alice ไม่ควรเห็น target ของ Bob';
 end $$;
@@ -68,9 +68,12 @@ end $$;
 
 -- แก้ชื่อคนอื่นไม่ได้ (RLS กรองแถวออก ไม่ error)
 update public.profiles set display_name = 'hacked' where id = '22222222-2222-2222-2222-222222222222';
+-- Alice มองไม่เห็นแถวของ Bob แล้ว (0003) จึงตรวจในฐานะ superuser แล้วสลับกลับ
+reset role;
 do $$ begin
   assert (select display_name from public.profiles where id = '22222222-2222-2222-2222-222222222222') = 'ผู้เล่น', 'Alice แก้ชื่อของ Bob ได้ ซึ่งไม่ควรเกิดขึ้น';
 end $$;
+set local role authenticated;
 
 -- เปลี่ยน id ตัวเองไม่ได้ (with check)
 do $$ begin
@@ -112,10 +115,10 @@ do $$ begin
   end;
 end $$;
 
--- leaderboard: เห็นชื่อและผลรวม แต่ไม่เห็นรายการเช็คอินของคนอื่น
+-- leaderboard (0003): เห็นเฉพาะคะแนนของตัวเอง ไม่เห็นของคนอื่น
 do $$ declare r record; begin
-  select * into r from public.get_monthly_leaderboard(to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM')) where display_name = 'ผู้เล่น';
-  assert r.points = 20, 'leaderboard ของ Bob ควรได้ 20 PTS';
+  assert (select count(*) from public.get_monthly_leaderboard(to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM'))) = 1, 'leaderboard ควรคืนเฉพาะแถวของ Alice';
+  assert not exists (select 1 from public.get_monthly_leaderboard(to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM')) where display_name = 'ผู้เล่น'), 'Alice ไม่ควรเห็นคะแนนของ Bob';
   select * into r from public.get_monthly_leaderboard(to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM')) where display_name = 'Alice2';
   assert r.points = 60, 'leaderboard ของ Alice ควรได้ 60 PTS (20 + 30 + 10)';
 end $$;
