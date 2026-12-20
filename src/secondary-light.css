@@ -99,3 +99,52 @@
   background: #FFFFFF;
   color: #3F6A0C;
 }
+
+/* Gym Guide cards and pickers in light mode (same palette as the rest of the light theme). */
+.fit-app[data-theme="light"] .gg-picker-card,
+.fit-app[data-theme="light"] .gg-tile,
+.fit-app[data-theme="light"] .gym-guide-card,
+.fit-app[data-theme="light"] .gym-guide-group,
+.fit-app[data-theme="light"] .gg-detail,
+.fit-app[data-theme="light"] .gg-photo-panel,
+.fit-app[data-theme="light"] .gg-photo-slot,
+.fit-app[data-theme="light"] .gg-empty {
+  background: #FFFFFF;
+  border-color: #E3E3DE;
+  color: #111111;
+}
+.fit-app[data-theme="light"] .gg-picker-card.is-active,
+.fit-app[data-theme="light"] .gg-tile.is-active,
+.fit-app[data-theme="light"] .gym-guide-card.is-active {
+  border-color: #4D7C0F;
+  background: #F1F8E1;
+}
+.fit-app[data-theme="light"] .gg-picker-name,
+.fit-app[data-theme="light"] .gym-guide-card-label,
+.fit-app[data-theme="light"] .gym-guide-title,
+.fit-app[data-theme="light"] .gym-guide-group-title,
+.fit-app[data-theme="light"] .gg-detail-head {
+  color: #111111;
+}
+.fit-app[data-theme="light"] .gg-picker-tag,
+.fit-app[data-theme="light"] .gg-photo-label,
+.fit-app[data-theme="light"] .gym-guide-kicker,
+.fit-app[data-theme="light"] .gym-guide-header p,
+.fit-app[data-theme="light"] .gg-empty {
+  color: #6E6E75;
+}
+.fit-app[data-theme="light"] .gym-guide-pill,
+.fit-app[data-theme="light"] .gym-guide-search,
+.fit-app[data-theme="light"] .gg-chips button,
+.fit-app[data-theme="light"] .gg-subtabs button {
+  background: #FFFFFF;
+  border-color: #E3E3DE;
+  color: #111111;
+}
+.fit-app[data-theme="light"] .gym-guide-pill.is-active,
+.fit-app[data-theme="light"] .gg-chips button.is-active,
+.fit-app[data-theme="light"] .gg-subtabs button.is-active {
+  background: #4D7C0F;
+  border-color: #4D7C0F;
+  color: #FFFFFF;
+}
