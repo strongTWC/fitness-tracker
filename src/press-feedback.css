@@ -1,0 +1,22 @@
+/* Press feedback: every enabled button and link squeezes slightly while pressed, so a tap
+   always looks acknowledged. Disabled controls are excluded so they stay visibly inert. */
+.fit-app button:not(:disabled),
+.fit-app a[href],
+.fit-footer-modal button:not(:disabled),
+.fit-confirm-modal button:not(:disabled) {
+  transition: transform 120ms ease, opacity 120ms ease, filter 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fit-app button:not(:disabled):active,
+.fit-app a[href]:active,
+.fit-footer-modal button:not(:disabled):active,
+.fit-confirm-modal button:not(:disabled):active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fit-app button:not(:disabled):active,
+  .fit-app a[href]:active {
+    transform: none;
+  }
+}

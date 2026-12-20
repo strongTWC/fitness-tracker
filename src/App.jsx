@@ -21,6 +21,7 @@ import { downloadLocalBackup } from './lib/localBackup'
 import AccountPanel from './components/AccountPanel'
 import './home-light.css'
 import './tab-bar-host.css'
+import './press-feedback.css'
 
 const CHECKINS_KEY = 'fitcheck-checkins-v1'
 const PLAYERS_KEY = 'fitcheck-challenge-players-v1'
