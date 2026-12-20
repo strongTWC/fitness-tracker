@@ -120,6 +120,8 @@ function MyAvatar({ className = 'fit-avatar' }) {
 
 function App() {
   const [view, setView] = useState('home')
+  const [theme, setTheme] = useState(() => (typeof localStorage !== 'undefined' && localStorage.getItem('fitcheck-theme') === 'light' ? 'light' : 'dark'))
+  useEffect(() => { try { localStorage.setItem('fitcheck-theme', theme) } catch { /* storage unavailable */ } }, [theme])
   const { displayName, avatarUrl } = useProfile()
   // รูปและชื่อจากบัญชีที่ล็อกอิน แทนที่แถว "คุณ" ใน leaderboard
   const [checkins, setCheckins] = useState(() => readArray(CHECKINS_KEY))
@@ -359,7 +361,7 @@ function App() {
     : footerModal === 'suggestion' ? 'แจ้งเพิ่มสาขายิม' : 'กติกา & การคิดคะแนน'
 
   return (
-    <div className={`fit-app ${view === 'home' ? 'is-home-light' : ''}`}>
+    <div className={`fit-app ${view === 'home' && theme === 'light' ? 'is-home-light' : ''}`} data-theme={theme}>
       <aside className="fit-sidebar">
         <a className="fit-brand" href="#home" onClick={(event) => { event.preventDefault(); setView('home') }}>
           <img className="fit-brand-logo" src={fitcheckLogo} alt="FitCheck" />
@@ -595,6 +597,7 @@ function App() {
           <section className="fit-secondary-view">
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>
             <h1>โปรไฟล์ของฉัน</h1>
+            <button type="button" className="fit-theme-toggle" aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'สลับเป็นโหมดมืด (ดำ-เขียว)' : 'สลับเป็นโหมดสว่าง (ขาว-ครีม)'}</button>
             <article className="fit-profile-card"><MyAvatar className="fit-profile-photo" /><div><h2>{displayName || 'Tanawat'}</h2><p>{checkins.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
             <AccountPanel />
             <section className="fit-backup-panel" aria-labelledby="backup-title">
