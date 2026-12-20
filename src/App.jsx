@@ -4,6 +4,7 @@ import {
   LocateFixed, MapPin, Search, UserRound, X,
 } from 'lucide-react'
 import TopThreeChallenge from './components/TopThreeChallenge'
+import { TabBar } from './components/ui/tab-bar'
 import { useProfile } from './lib/ProfileProvider.jsx'
 import MonthlyGymProgress, { currentMonthTarget } from './components/MonthlyGymProgress'
 import fitcheckLogo from './assets/fitcheck-logo.png'
@@ -19,6 +20,7 @@ import './local-backup.css'
 import { downloadLocalBackup } from './lib/localBackup'
 import AccountPanel from './components/AccountPanel'
 import './home-light.css'
+import './tab-bar-host.css'
 
 const CHECKINS_KEY = 'fitcheck-checkins-v1'
 const PLAYERS_KEY = 'fitcheck-challenge-players-v1'
@@ -50,6 +52,8 @@ const navItems = [
   { id: 'guide', label: 'Gym Guide', icon: Dumbbell },
   { id: 'profile', label: 'โปรไฟล์', icon: UserRound },
 ]
+
+const mobileTabs = navItems.map(({ id, label, icon: Icon }) => ({ id, label, icon: <Icon size={24} /> }))
 
 const popularGyms = [gyms[0], gyms[1], gyms[4]]
 
@@ -600,13 +604,9 @@ function App() {
         )}
       </main>
 
-      <nav className="fit-mobile-nav" aria-label="เมนูด้านล่าง">
-        {navItems.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" className={view === id ? 'active' : ''} onClick={() => setView(id)}>
-            <Icon size={18} /><span>{label}</span>
-          </button>
-        ))}
-      </nav>
+      <div className="fit-tabbar-host" data-theme="light">
+        <TabBar label="เมนูด้านล่าง" tabs={mobileTabs} value={view} onChange={setView} />
+      </div>
 
       {confirmGym && (
         <div className="fit-confirm-backdrop" role="presentation" onClick={() => setConfirmGym(null)}>
