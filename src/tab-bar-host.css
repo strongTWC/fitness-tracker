@@ -1,0 +1,24 @@
+/* Mobile bottom tab bar (src/components/ui/tab-bar). Shown only where the old nav was: 767px and below. */
+.fit-tabbar-host { display: none; }
+
+@media (max-width: 767px) {
+  .fit-tabbar-host {
+    display: block;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+  }
+  /* brand green instead of the component's default orange */
+  .fit-tabbar-host .tbb {
+    --tbb-accent: #4D7C0F;
+    --tbb-on-accent: #ffffff;
+    --tbb-text: #6E6E75;
+    --tbb-text-on: #141417;
+  }
+  /* base.css sets a global `button { color: inherit }` outside any layer, which would beat the
+     component's layered colour rules, so the tab colours are pinned here */
+  .fit-tabbar-host .tbb-tab { color: var(--tbb-text); }
+  .fit-tabbar-host .tbb-tab[aria-current] { color: var(--tbb-text-on); }
+}
