@@ -1,0 +1,198 @@
+@layer components {
+  /* Tab bar: a bottom bar with a liquid blob under the chosen tab and a centre button that
+     fans out three actions. Every value is a CSS variable you can override. */
+
+  .tbb {
+    --tbb-bg: #131417;
+    --tbb-edge: rgba(255, 255, 255, 0.08);
+    --tbb-text: rgba(240, 238, 234, 0.46);
+    --tbb-text-on: #f6f3ee;
+    --tbb-accent: #ff7a5c; /* the blob and the centre button */
+    --tbb-on-accent: #1a0f0b; /* the icon sitting on the blob */
+    --tbb-h: 66px;
+    --tbb-fab: 56px;
+    --tbb-notch: 37px; /* radius of the cut-out around the centre button */
+    --tbb-scrim: rgba(6, 6, 8, 0.6);
+    --tbb-fab-sheen: rgba(255, 255, 255, 0.35);
+    --tbb-fab-open-ink: #111; /* the × on the open centre button */
+    --tbb-fab-open-shadow: rgba(0, 0, 0, 0.6);
+    --tbb-dot: #1e1f24; /* the round action buttons */
+    --tbb-dot-shadow: rgba(0, 0, 0, 0.8);
+    --tbb-label-glow: rgba(0, 0, 0, 0.6);
+    --tbb-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --tbb-ease: cubic-bezier(.22, 1, .36, 1);
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tbb-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .tbb-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: stretch;
+    height: calc(var(--tbb-h) + env(safe-area-inset-bottom, 0px));
+    padding: 0 6px env(safe-area-inset-bottom, 0px);
+  }
+  .tbb-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--tbb-bg);
+    box-shadow: inset 0 1px 0 var(--tbb-edge);
+    border-radius: 22px 22px 0 0;
+  }
+  .tbb-bg[data-notch] {
+    -webkit-mask: radial-gradient(circle var(--tbb-notch) at 50% 0, transparent calc(var(--tbb-notch) - 0.5px), #000 var(--tbb-notch));
+    mask: radial-gradient(circle var(--tbb-notch) at 50% 0, transparent calc(var(--tbb-notch) - 0.5px), #000 var(--tbb-notch));
+  }
+
+  /* the liquid blob: two circles merged by an SVG "goo" filter */
+  .tbb-blobs { position: absolute; inset: 0 0 auto 0; height: 60px; z-index: -1; filter: var(--tbb-goo); pointer-events: none; opacity: 0; }
+  .tbb.is-ready .tbb-blobs, .tbb-bar.is-ready .tbb-blobs { opacity: 1; }
+  .tbb-blob {
+    position: absolute;
+    left: -21px;
+    top: -3px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--tbb-accent);
+    will-change: transform;
+  }
+
+  .tbb-tab {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 12px 0 0;
+    border: 0;
+    background: none;
+    color: var(--tbb-text);
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+  }
+  .tbb-icon { position: relative; display: block; width: 24px; height: 24px; transition: transform 0.55s var(--tbb-spring); }
+  .tbb-icon > span { position: absolute; inset: 0; display: grid; place-items: center; }
+  .tbb-icon svg { width: 24px; height: 24px; }
+  .tbb-icon-line { transition: opacity 0.25s ease; }
+  .tbb-icon-fill { color: var(--tbb-on-accent); opacity: 0; transform: scale(0.4); clip-path: circle(0% at 50% 60%); transition: opacity 0.2s ease, transform 0.5s var(--tbb-spring), clip-path 0.45s var(--tbb-ease); }
+  .tbb-tab[aria-current] .tbb-icon { transform: translateY(-6px); }
+  .tbb-tab[aria-current] .tbb-icon-line { opacity: 0; }
+  .tbb-tab[aria-current] .tbb-icon-fill { opacity: 1; transform: none; clip-path: circle(75% at 50% 60%); transition-delay: 0.08s; }
+  .tbb-label { font-size: 11px; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap; transition: color 0.3s ease, transform 0.5s var(--tbb-ease); }
+  .tbb-tab[aria-current] .tbb-label { color: var(--tbb-text-on); transform: translateY(-1px); }
+  .tbb-tab:not([aria-current]):active .tbb-icon { transform: scale(0.88); }
+  .tbb-tab:focus-visible .tbb-icon::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; box-shadow: 0 0 0 2px var(--tbb-text-on); }
+
+  /* the centre button */
+  .tbb-fab-slot { position: relative; flex: 0 0 calc(var(--tbb-notch) * 2 + 4px); }
+  .tbb-fab {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: var(--tbb-fab);
+    height: var(--tbb-fab);
+    margin: calc(var(--tbb-fab) / -2) 0 0 calc(var(--tbb-fab) / -2);
+    border: 0;
+    border-radius: 50%;
+    background: var(--tbb-accent);
+    color: var(--tbb-on-accent);
+    cursor: pointer;
+    box-shadow: 0 10px 26px -6px color-mix(in srgb, var(--tbb-accent) 70%, transparent), inset 0 1px 0 var(--tbb-fab-sheen);
+    transition: transform 0.5s var(--tbb-spring), background-color 0.3s ease, color 0.3s ease;
+  }
+  .tbb-fab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; transition: transform 0.55s var(--tbb-spring); }
+  .tbb-fab:active { transform: scale(0.92); }
+  .tbb-fab:focus-visible { outline: 2px solid var(--tbb-text-on); outline-offset: 3px; }
+  .tbb[data-fab] .tbb-fab { background: var(--tbb-text-on); color: var(--tbb-fab-open-ink); box-shadow: 0 10px 26px -8px var(--tbb-fab-open-shadow); }
+  .tbb[data-fab] .tbb-fab svg { transform: rotate(135deg); }
+
+  /* the dim screen and the fan of actions */
+  .tbb-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--tbb-scrim);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  }
+  .tbb[data-fab] .tbb-scrim { opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0s; }
+
+  .tbb-menu { position: absolute; left: 50%; top: 0; z-index: 3; width: 0; height: 0; }
+  .tbb-action {
+    position: absolute;
+    left: -27px;
+    top: -27px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    width: 54px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tbb-text-on);
+    font: inherit;
+    cursor: pointer;
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+    transition: transform 0.3s var(--tbb-ease), opacity 0.2s ease;
+    transition-delay: calc((2 - var(--i)) * 30ms);
+    outline: none;
+  }
+  .tbb[data-fab] .tbb-action {
+    opacity: 1;
+    transform: translate(var(--tx), var(--ty)) scale(1);
+    transition: transform 0.6s var(--tbb-spring), opacity 0.25s ease;
+    transition-delay: calc(var(--i) * 45ms);
+  }
+  .tbb-action-dot {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--tbb-dot);
+    box-shadow: inset 0 0 0 1px var(--tbb-edge), 0 14px 30px -10px var(--tbb-dot-shadow);
+    transition: background-color 0.25s ease, transform 0.4s var(--tbb-spring);
+  }
+  .tbb-action-dot svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { .tbb-action:hover .tbb-action-dot { background: var(--tbb-accent); color: var(--tbb-on-accent); transform: scale(1.06); } }
+  .tbb-action:focus-visible .tbb-action-dot { background: var(--tbb-accent); color: var(--tbb-on-accent); transform: scale(1.06); }
+  .tbb-action:focus-visible .tbb-action-dot { box-shadow: 0 0 0 2px var(--tbb-text-on); }
+  .tbb-action-label { font-size: 11.5px; font-weight: 500; white-space: nowrap; text-shadow: 0 1px 8px var(--tbb-label-glow); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tbb-icon, .tbb-icon-fill, .tbb-label, .tbb-fab, .tbb-fab svg { transition: opacity 0.2s ease; }
+    .tbb-tab[aria-current] .tbb-icon { transform: none; }
+    .tbb-action, .tbb[data-fab] .tbb-action { transform: translate(var(--tx), var(--ty)); transition: opacity 0.2s ease; transition-delay: 0s; }
+    .tbb-scrim { transition: none; }
+  }
+
+  /* light theme */
+  :where([data-theme="light"]) .tbb, .tbb[data-theme="light"] {
+    --tbb-bg: #ffffff;
+    --tbb-edge: rgba(20, 20, 23, 0.09);
+    --tbb-text: rgba(20, 20, 23, 0.5);
+    --tbb-text-on: #141417;
+    --tbb-accent: #f0603d;
+    --tbb-on-accent: #ffffff;
+    --tbb-scrim: rgba(246, 245, 242, 0.7);
+    --tbb-fab-open-ink: #ffffff;
+    --tbb-fab-open-shadow: rgba(60, 40, 20, 0.3);
+    --tbb-dot: #ffffff;
+    --tbb-dot-shadow: rgba(60, 40, 20, 0.25);
+    --tbb-label-glow: rgba(255, 255, 255, 0.9);
+  }
+}
