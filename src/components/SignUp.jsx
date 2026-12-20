@@ -1,14 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LogIn, Loader2 } from 'lucide-react'
 import { authAvailable, signInWithGoogle } from '../lib/auth'
 import fitcheckLogo from '../assets/fitcheck-logo.png'
 import '../sign-up.css'
 
+const INVITE_ONLY_MESSAGE =
+  'เข้าสู่ระบบไม่สำเร็จ บัญชีนี้อาจยังไม่ได้รับเชิญ FitCheck เปิดให้เฉพาะเพื่อนที่ได้รับเชิญ ลองใช้บัญชี Google อื่น หรือติดต่อคนที่ชวนคุณ'
+
+// Supabase ส่ง error กลับมาใน query string เมื่อการล็อกอินล้มเหลวตอนกลับมาที่แอป (เช่น trigger ปฏิเสธบัญชีนอก allowlist)
+function readCallbackError() {
+  return new URLSearchParams(window.location.search).has('error') ? INVITE_ONLY_MESSAGE : ''
+}
+
 // หน้าสร้างบัญชี: ใช้ Google OAuth เท่านั้น (ตรงกับ AccountPanel และ auth.js)
 // ถ้ายังไม่ได้ตั้งค่า Supabase จะไม่แสดงอะไรเลย แอปทำงานบน localStorage ตามเดิม
 export default function SignUp({ onSkip }) {
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(readCallbackError)
+
+  useEffect(() => {
+    // ลบ error ออกจาก URL เพื่อไม่ให้ข้อความค้างเมื่อรีเฟรช
+    if (error) window.history.replaceState(null, '', window.location.pathname)
+  }, [error])
 
   if (!authAvailable) return null
 

@@ -4,10 +4,24 @@
 
 begin;
 
+-- allowlist: Alice และ Bob อยู่ในรายการ, Eve ไม่อยู่
+insert into public.allowed_emails (email) values ('alice@x.test'), ('bob@x.test');
+
+-- คนนอก allowlist สมัครไม่ได้ (trigger ยกเลิกการสร้างบัญชี)
+do $$ begin
+  begin
+    insert into auth.users (id, email, raw_user_meta_data) values
+      ('33333333-3333-3333-3333-333333333333', 'eve@x.test', '{}');
+    raise exception 'ควรถูกปฏิเสธ: คนนอก allowlist สมัครได้';
+  exception when raise_exception then
+    if sqlerrm not like 'FitCheck%' then raise; end if;
+  end;
+end $$;
+
 -- ผู้ใช้ทดสอบ 2 คน (trigger จะสร้าง profiles ให้อัตโนมัติ)
-insert into auth.users (id, raw_user_meta_data) values
-  ('11111111-1111-1111-1111-111111111111', '{"name":"Alice"}'),
-  ('22222222-2222-2222-2222-222222222222', '{}');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('11111111-1111-1111-1111-111111111111', 'alice@x.test', '{"name":"Alice"}'),
+  ('22222222-2222-2222-2222-222222222222', 'bob@x.test', '{}');
 
 do $$ begin
   assert (select display_name from public.profiles where id = '11111111-1111-1111-1111-111111111111') = 'Alice', 'trigger ควรใช้ name จาก metadata';
@@ -52,6 +66,7 @@ end $$;
 -- ================= ทดสอบในฐานะ authenticated: Alice =================
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","email":"alice@x.test"}', true);
 
 do $$ begin
   assert (select count(*) from public.checkins) = 2, 'Alice ควรเห็นเฉพาะเช็คอินของตัวเอง (2 แถว)';
@@ -118,6 +133,21 @@ do $$ declare r record; begin
   assert r.points = 20, 'leaderboard ของ Bob ควรได้ 20 PTS';
   select * into r from public.get_monthly_leaderboard(to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM')) where display_name = 'Alice2';
   assert r.points = 60, 'leaderboard ของ Alice ควรได้ 60 PTS (20 + 30 + 10)';
+end $$;
+
+-- ================= ผู้ใช้ที่ไม่อยู่ใน allowlist (สร้างบัญชีก่อนมี allowlist) =================
+reset role;
+alter table auth.users disable trigger on_auth_user_created;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('33333333-3333-3333-3333-333333333333', 'eve@x.test', '{"name":"Eve"}');
+alter table auth.users enable trigger on_auth_user_created;
+
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', true);
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","email":"eve@x.test"}', true);
+set local role authenticated;
+do $$ begin
+  assert (select count(*) from public.profiles where id <> '33333333-3333-3333-3333-333333333333') = 0, 'คนนอก allowlist เห็นชื่อคนอื่น';
+  assert (select count(*) from public.get_monthly_leaderboard(to_char(now() at time zone 'Asia/Bangkok', 'YYYY-MM'))) = 0, 'คนนอก allowlist เห็น leaderboard';
 end $$;
 
 -- ================= anon: ไม่มีสิทธิ์อะไร =================
