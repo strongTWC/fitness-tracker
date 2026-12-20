@@ -8,6 +8,6 @@
 2. `migrations/0001_init.sql`
 3. `tests/shim_storage.sql`
 4. `migrations/0002_profile_avatar.sql`
-5. `migrations/0003_allowlist.sql`
+5. `migrations/0003_own_data_only.sql`
 6. `tests/rls.test.sql` และ `tests/avatar.test.sql`
 

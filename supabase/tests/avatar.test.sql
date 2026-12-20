@@ -1,9 +1,6 @@
 begin;
 set local role postgres;
-insert into public.allowed_emails (email) values ('alice@x.test'), ('bob@x.test');
-insert into auth.users (id, email) values
-  ('11111111-1111-1111-1111-111111111111', 'alice@x.test'),
-  ('22222222-2222-2222-2222-222222222222', 'bob@x.test');
+insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
 reset role;
 do $$ begin
   -- Alice ตั้ง avatar ของตัวเองได้
