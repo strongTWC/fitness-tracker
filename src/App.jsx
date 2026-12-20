@@ -22,6 +22,7 @@ import AccountPanel from './components/AccountPanel'
 import './home-light.css'
 import './tab-bar-host.css'
 import './press-feedback.css'
+import './secondary-light.css'
 
 const CHECKINS_KEY = 'fitcheck-checkins-v1'
 const PLAYERS_KEY = 'fitcheck-challenge-players-v1'

@@ -1,0 +1,83 @@
+/* Secondary screens (Activity, Profile, Gym Guide) use the same light theme as Home.
+   Scoped to .fit-app:not(.is-home-light), so Home keeps home-light.css and nothing else changes.
+   Palette mirrors home-light.css: bg #F2F2EF, cards #FFFFFF, text #111111, muted #6E6E75,
+   accent #4D7C0F. Lime and dark surfaces from the older dark screens are overridden here. */
+
+:root:has(.fit-app:not(.is-home-light)) {
+  color-scheme: light;
+  background: #F2F2EF;
+}
+:root:has(.fit-app:not(.is-home-light)) body,
+:root:has(.fit-app:not(.is-home-light)) #root {
+  background: #F2F2EF;
+}
+.fit-app:not(.is-home-light) {
+  background: #F2F2EF;
+  color: #111111;
+}
+
+/* Page titles and body copy */
+.fit-app:not(.is-home-light) .fit-secondary-view h1,
+.fit-app:not(.is-home-light) .fit-profile-view>header h1,
+.fit-app:not(.is-home-light) .fit-guide-screen h1 {
+  color: #111111;
+}
+.fit-app:not(.is-home-light) .fit-secondary-view>p,
+.fit-app:not(.is-home-light) .fit-profile-view>header p,
+.fit-app:not(.is-home-light) .fit-profile-card>p,
+.fit-app:not(.is-home-light) .fit-empty-history {
+  color: #6E6E75;
+}
+
+/* Cards and panels */
+.fit-app:not(.is-home-light) .fit-profile-card,
+.fit-app:not(.is-home-light) .fit-profile-stats article,
+.fit-app:not(.is-home-light) .fit-activity-rankings,
+.fit-app:not(.is-home-light) .fit-history-section,
+.fit-app:not(.is-home-light) .fit-history-row,
+.fit-app:not(.is-home-light) .fit-backup-panel {
+  background: #FFFFFF;
+  border-color: #E3E3DE;
+  color: #111111;
+}
+.fit-app:not(.is-home-light) .fit-full-rank {
+  background: #F7F7F5;
+  border-color: #E3E3DE;
+}
+.fit-app:not(.is-home-light) .fit-profile-stats small,
+.fit-app:not(.is-home-light) .fit-full-rank>div small,
+.fit-app:not(.is-home-light) .fit-history-row small {
+  color: #6E6E75;
+}
+.fit-app:not(.is-home-light) .fit-profile-stats b,
+.fit-app:not(.is-home-light) .fit-full-rank>div b,
+.fit-app:not(.is-home-light) .fit-history-row b {
+  color: #111111;
+}
+
+/* Accent: lime text and icons become the green used on Home */
+.fit-app:not(.is-home-light) .fit-profile-stats svg,
+.fit-app:not(.is-home-light) .fit-full-rank>span:first-child,
+.fit-app:not(.is-home-light) .fit-full-rank>strong,
+.fit-app:not(.is-home-light) .fit-history-row strong {
+  color: #4D7C0F;
+}
+.fit-app:not(.is-home-light) .fit-profile-photo {
+  border-color: #4D7C0F;
+}
+.fit-app:not(.is-home-light) .fit-edit-photo {
+  border-color: #4D7C0F;
+  background: #F1F8E1;
+  color: #3F6A0C;
+}
+
+/* Buttons on this theme: white text on the Home green, which passes contrast on #4D7C0F */
+.fit-app:not(.is-home-light) .fit-backup-button {
+  background: #4D7C0F;
+  color: #FFFFFF;
+  border-color: #4D7C0F;
+}
+.fit-app:not(.is-home-light) .fit-backup-button:focus-visible,
+.fit-app:not(.is-home-light) button:focus-visible {
+  outline-color: #4D7C0F;
+}
