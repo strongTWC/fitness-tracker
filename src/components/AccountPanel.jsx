@@ -1,23 +1,19 @@
 import { useState } from 'react'
 import { LogIn, LogOut, Pencil } from 'lucide-react'
-import { authAvailable, signInWithGoogle, signOut } from '../lib/auth'
+import { authAvailable, signOut } from '../lib/auth'
 import { useProfile } from '../lib/ProfileProvider.jsx'
 import ProfileEditor from './ProfileEditor'
+import SignUp from './SignUp'
 import '../account-panel.css'
 
 export default function AccountPanel() {
   const { user, ready, profile, displayName, avatarUrl, updateProfile } = useProfile()
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
+  const [showSignUp, setShowSignUp] = useState(false)
 
   // ไม่แสดงอะไรเลยถ้ายังไม่ได้ตั้งค่า Supabase (แอปยังใช้ localStorage ตามเดิม)
   if (!authAvailable) return null
-
-  async function handleSignIn() {
-    setError('')
-    const { error: signInError } = await signInWithGoogle()
-    if (signInError) setError('เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง')
-  }
 
   async function handleSignOut() {
     setError('')
@@ -32,13 +28,16 @@ export default function AccountPanel() {
     <section className="fit-account-panel" aria-labelledby="account-title">
       <h2 id="account-title">บัญชี</h2>
       {!ready && <p>กำลังตรวจสอบการเข้าสู่ระบบ...</p>}
-      {ready && !user && (
+      {ready && !user && !showSignUp && (
         <>
           <p>เข้าสู่ระบบด้วย Google การซิงก์คะแนนข้ามเครื่องจะเปิดในขั้นถัดไป ตอนนี้ยังใช้แอปได้โดยไม่ล็อกอิน</p>
-          <button type="button" className="fit-account-button" onClick={handleSignIn}>
+          <button type="button" className="fit-account-button" onClick={() => setShowSignUp(true)}>
             <LogIn size={16} /> เข้าสู่ระบบด้วย Google
           </button>
         </>
+      )}
+      {ready && !user && showSignUp && (
+        <SignUp onSkip={() => setShowSignUp(false)} />
       )}
       {ready && user && (
         <>
