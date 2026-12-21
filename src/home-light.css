@@ -1,21 +1,21 @@
 /* Home screen: light theme (Home view only). Scoped to .is-home-light, set on .fit-app while view === 'home'.
-   Palette: bg #F2F2EF, cards #FFF, text #111, muted #6E6E75 (4.5:1+ on white/bg),
-   brand #65A30D for decoration only; #4D7C0F for text-bearing buttons (white on it is ~5.2:1). */
+   Palette: bg #0B0D0C, cards #FFF, text #111, muted #8D978B (4.5:1+ on white/bg),
+   brand #A3E635 for decoration only; #A3E635 for text-bearing buttons (white on it is ~5.2:1). */
 
 :root:has(.is-home-light) {
   color-scheme: light;
-  background: #F2F2EF;
+  background: #0B0D0C;
 }
 
 :root:has(.is-home-light) body,
 :root:has(.is-home-light) #root {
-  background: #F2F2EF;
+  background: #0B0D0C;
 }
 
 .fit-app.is-home-light {
   min-height: 100dvh;
-  background: #F2F2EF;
-  color: #111111;
+  background: #0B0D0C;
+  color: #F2F4EF;
   font-family: Inter, 'Noto Sans Thai', system-ui, sans-serif;
 }
 
@@ -58,8 +58,8 @@
   object-fit: cover;
   display: grid;
   place-items: center;
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
   font-size: 18px;
   font-weight: 600;
   border: 0;
@@ -72,15 +72,15 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #ffffff;
-  color: #111111;
+  background: #141816;
+  color: #F2F4EF;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .is-home-light .hv-greeting h1 {
   margin: 22px 0 2px;
-  color: #111111;
+  color: #F2F4EF;
   font-size: 26px;
   font-weight: 600;
   line-height: 1.25;
@@ -89,7 +89,7 @@
 
 .is-home-light .hv-greeting p {
   margin: 0;
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 14px;
 }
 
@@ -102,7 +102,7 @@
   margin-top: 18px;
   padding: 18px;
   border-radius: 22px;
-  background: #ffffff;
+  background: #141816;
 }
 
 .is-home-light .hv-ring {
@@ -119,13 +119,13 @@
 
 .is-home-light .hv-ring-track {
   fill: none;
-  stroke: #ECECE8;
+  stroke: #242B25;
   stroke-width: 12;
 }
 
 .is-home-light .hv-ring-fill {
   fill: none;
-  stroke: #65A30D;
+  stroke: #A3E635;
   stroke-width: 12;
   stroke-linecap: round;
   stroke-dasharray: 314.16;
@@ -142,7 +142,7 @@
 }
 
 .is-home-light .hv-ring-text b {
-  color: #111111;
+  color: #F2F4EF;
   font-size: 28px;
   font-weight: 600;
   line-height: 1;
@@ -150,7 +150,7 @@
 
 .is-home-light .hv-ring-text small {
   margin-top: 4px;
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 12px;
 }
 
@@ -168,18 +168,18 @@
 }
 
 .is-home-light .hv-stats small {
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 12px;
 }
 
 .is-home-light .hv-stats b {
-  color: #111111;
+  color: #F2F4EF;
   font-size: 17px;
   font-weight: 600;
 }
 
 .is-home-light .hv-stats em {
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
@@ -199,7 +199,7 @@
 
 .is-home-light .hv-section-head h2 {
   margin: 0;
-  color: #111111;
+  color: #F2F4EF;
   font-size: 17px;
   font-weight: 600;
 }
@@ -208,7 +208,7 @@
   padding: 6px 0;
   border: 0;
   background: none;
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 13px;
   cursor: pointer;
 }
@@ -219,7 +219,7 @@
   padding: 6px 16px;
   list-style: none;
   border-radius: 22px;
-  background: #ffffff;
+  background: #141816;
 }
 
 .is-home-light .hv-row {
@@ -227,7 +227,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid #ECECE8;
+  border-bottom: 1px solid #242B25;
 }
 
 .is-home-light .hv-row:last-child {
@@ -241,13 +241,13 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
 }
 
 .is-home-light .hv-check-muted {
-  background: #ECECE8;
-  color: #6E6E75;
+  background: #242B25;
+  color: #8D978B;
 }
 
 .is-home-light .hv-row-body {
@@ -259,7 +259,7 @@
 
 .is-home-light .hv-row-body b {
   overflow: hidden;
-  color: #111111;
+  color: #F2F4EF;
   font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -267,13 +267,13 @@
 }
 
 .is-home-light .hv-row-body small {
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 12px;
 }
 
 .is-home-light .hv-pts {
   flex: none;
-  color: #4D7C0F;
+  color: #A3E635;
   font-size: 13px;
   font-weight: 600;
 }
@@ -284,55 +284,55 @@
   padding: 18px;
   border: 0;
   border-radius: 22px;
-  background: #ffffff;
+  background: #141816;
   box-shadow: none;
 }
 
 .is-home-light .mgp-eyebrow {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .mgp-head h2 {
   margin-top: 6px;
-  color: #111111;
+  color: #F2F4EF;
   font-size: 17px;
   font-weight: 600;
 }
 
 .is-home-light .mgp-chip {
-  border-color: #E3E3DE;
-  background: #ffffff;
-  color: #6E6E75;
+  border-color: #2F372F;
+  background: #141816;
+  color: #8D978B;
 }
 
 .is-home-light .mgp-percent {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .mgp-unit {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .mgp-track {
-  background: #ECECE8;
+  background: #242B25;
 }
 
 .is-home-light .mgp-fill {
-  background: #65A30D;
+  background: #A3E635;
 }
 
 .is-home-light .mgp-count span {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .mgp-count small,
 .is-home-light .mgp-hint,
 .is-home-light .mgp-custom label {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .mgp-edit {
-  color: #4D7C0F;
+  color: #A3E635;
 }
 
 .is-home-light .mgp-warn,
@@ -342,30 +342,30 @@
 
 .is-home-light .mgp-presets button {
   border: 0;
-  background: #F2F2EF;
-  color: #111111;
+  background: #0B0D0C;
+  color: #F2F4EF;
 }
 
 .is-home-light .mgp-presets button.active {
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
 }
 
 .is-home-light .mgp-custom input {
-  border: 1px solid #E3E3DE;
-  background: #F7F7F5;
-  color: #111111;
+  border: 1px solid #2F372F;
+  background: #101310;
+  color: #F2F4EF;
 }
 
 .is-home-light .mgp-custom button {
   border: 0;
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
 }
 
 .is-home-light .mgp-custom .mgp-cancel {
-  background: #F2F2EF;
-  color: #111111;
+  background: #0B0D0C;
+  color: #F2F4EF;
 }
 
 /* Two stacked cards: leaderboard + check-in picker */
@@ -382,124 +382,124 @@
   padding: 18px;
   border: 0;
   border-radius: 22px;
-  background: #ffffff;
+  background: #141816;
   box-shadow: none;
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .fit-eyebrow {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .fit-eyebrow span {
-  background: #65A30D;
+  background: #A3E635;
 }
 
 .is-home-light .fit-card-heading h2 {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .fit-card-heading > span {
-  color: #4D7C0F;
+  color: #A3E635;
 }
 
 .is-home-light .lb-avatar {
-  border-color: #F2F2EF;
-  background: #ECECE8;
+  border-color: #0B0D0C;
+  background: #242B25;
 }
 
 .is-home-light .lb-slot-1 .lb-avatar {
-  border-color: #65A30D;
+  border-color: #A3E635;
 }
 
 .is-home-light .lb-initial {
   background: #E4F2C4;
-  color: #4D7C0F;
+  color: #A3E635;
 }
 
 .is-home-light .lb-crown {
-  color: #65A30D;
+  color: #A3E635;
 }
 
 .is-home-light .lb-rank-badge {
-  background: #ECECE8;
-  color: #111111;
+  background: #242B25;
+  color: #F2F4EF;
 }
 
 .is-home-light .lb-slot-1 .lb-rank-badge {
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
 }
 
 .is-home-light .lb-slot-name,
 .is-home-light .lb-row-name,
 .is-home-light .lb-slot-pts {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .lb-slot-1 .lb-slot-pts {
-  color: #4D7C0F;
+  color: #A3E635;
 }
 
 .is-home-light .lb-slot-pts small,
 .is-home-light .lb-row-gym,
 .is-home-light .lb-row-rank {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .lb-base {
-  border-color: #ECECE8;
-  background: #F7F7F5;
+  border-color: #242B25;
+  background: #101310;
 }
 
 .is-home-light .lb-slot-1 .lb-base {
   border-color: #CFE8A0;
-  background: #F1F8E1;
+  background: #1C2619;
 }
 
 .is-home-light .lb-list,
 .is-home-light .lb-row {
-  border-color: #ECECE8;
+  border-color: #242B25;
 }
 
 .is-home-light .lb-row-avatar {
-  border-color: #E3E3DE;
-  background: #F2F2EF;
+  border-color: #2F372F;
+  background: #0B0D0C;
 }
 
 .is-home-light .lb-row-pts {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .lb-row-pts small {
-  color: #4D7C0F;
+  color: #A3E635;
 }
 
 .is-home-light .lb-me .lb-slot-name,
 .is-home-light .lb-row.lb-me .lb-row-name {
-  color: #4D7C0F;
+  color: #A3E635;
 }
 
 .is-home-light .lb-row.lb-me {
-  background: #F1F8E1;
+  background: #1C2619;
 }
 
 .is-home-light .fit-rank-gap {
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: #F7F7F5;
-  color: #6E6E75;
+  background: #101310;
+  color: #8D978B;
   font-size: 13px;
 }
 
 .is-home-light .fit-simulate {
   margin-top: 10px;
   padding: 8px 12px;
-  border: 1px dashed #D6D6D0;
+  border: 1px dashed #2F372F;
   border-radius: 999px;
   background: transparent;
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 12px;
   cursor: pointer;
 }
@@ -507,106 +507,106 @@
 .is-home-light .fit-gym-selected {
   padding: 14px;
   border-radius: 16px;
-  background: #F1F8E1;
+  background: #1C2619;
 }
 
 .is-home-light .fit-gym-selected-copy b {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .fit-gym-selected-copy small {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .fit-gym-icon {
-  background: #ffffff;
-  color: #4D7C0F;
+  background: #141816;
+  color: #A3E635;
 }
 
 .is-home-light .fit-primary-checkin {
   border: 0;
   border-radius: 999px;
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
 }
 
 .is-home-light .fit-primary-checkin span {
-  color: #ffffff;
+  color: #141816;
 }
 
 .is-home-light .fit-primary-checkin.disabled {
-  background: #E3E3DE;
-  color: #6E6E75;
+  background: #2F372F;
+  color: #8D978B;
 }
 
 .is-home-light .fit-combobox-input {
-  border: 1px solid #E3E3DE;
+  border: 1px solid #2F372F;
   border-radius: 14px;
-  background: #F7F7F5;
-  color: #111111;
+  background: #101310;
+  color: #F2F4EF;
 }
 
 .is-home-light .fit-combobox-input input {
-  color: #111111;
+  color: #F2F4EF;
   background: transparent;
 }
 
 .is-home-light .fit-combobox-input input::placeholder {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .fit-combobox-input svg {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .fit-gym-dropdown {
-  border: 1px solid #E3E3DE;
+  border: 1px solid #2F372F;
   border-radius: 16px;
-  background: #ffffff;
+  background: #141816;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
 }
 
 .is-home-light .fit-location,
 .is-home-light .fit-brand-filters button {
   border: 0;
-  background: #F2F2EF;
-  color: #111111;
+  background: #0B0D0C;
+  color: #F2F4EF;
 }
 
 .is-home-light .fit-brand-filters button.active {
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
 }
 
 .is-home-light .fit-gym-group-label {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .fit-gym-option {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .fit-gym-option.active {
-  background: #F7F7F5;
+  background: #101310;
 }
 
 .is-home-light .fit-gym-option.selected {
-  background: #F1F8E1;
+  background: #1C2619;
 }
 
 .is-home-light .fit-gym-option-text small {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .fit-gym-option > strong,
 .is-home-light .fit-gym-badge {
-  color: #4D7C0F;
+  color: #A3E635;
 }
 
 .is-home-light .fit-notice,
 .is-home-light .fit-empty,
 .is-home-light .fit-gym-empty {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 /* Gym Guide block on Home (component internals keep their own markup) */
@@ -614,21 +614,21 @@
   margin-top: 22px;
   padding: 18px;
   border-radius: 22px;
-  background: #ffffff;
+  background: #141816;
 }
 
 .is-home-light .hv-guide .gym-guide-title {
-  color: #111111;
+  color: #F2F4EF;
 }
 
 .is-home-light .hv-guide .gym-guide-kicker {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .hv-guide .gym-guide-search {
   border: 0;
-  background: #F2F2EF;
-  color: #111111;
+  background: #0B0D0C;
+  color: #F2F4EF;
 }
 
 /* Footer links */
@@ -643,7 +643,7 @@
 .is-home-light .fit-footer button {
   border: 0;
   background: none;
-  color: #6E6E75;
+  color: #8D978B;
   font-size: 12px;
   cursor: pointer;
 }
@@ -662,8 +662,8 @@
   padding: 6px;
   border: 0;
   border-radius: 999px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  background: #141816;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   transform: translateX(-50%);
 }
 
@@ -679,7 +679,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #6E6E75;
+  color: #8D978B;
   cursor: pointer;
 }
 
@@ -693,8 +693,8 @@
 }
 
 .is-home-light .fit-mobile-nav button.active {
-  background: #4D7C0F;
-  color: #ffffff;
+  background: #A3E635;
+  color: #0B0D0C;
 }
 
 .is-home-light .fit-mobile-nav button.active span {
@@ -703,7 +703,7 @@
   height: auto;
   overflow: visible;
   clip: auto;
-  color: #ffffff;
+  color: #141816;
   font-size: 13px;
   font-weight: 600;
 }
@@ -723,33 +723,33 @@
 
 .is-home-light .hv-guide .gg-tile {
   border: 0;
-  background: #F2F2EF;
-  color: #111111;
+  background: #0B0D0C;
+  color: #F2F4EF;
 }
 
 .is-home-light .hv-guide .gg-tile.is-active {
-  background: #F1F8E1;
-  box-shadow: inset 0 0 0 2px #4D7C0F;
+  background: #1C2619;
+  box-shadow: inset 0 0 0 2px #A3E635;
 }
 
 .is-home-light .hv-guide .gg-arrows button {
-  background: #ffffff;
-  color: #111111;
-  border: 1px solid #E3E3DE;
+  background: #141816;
+  color: #F2F4EF;
+  border: 1px solid #2F372F;
 }
 
 .is-home-light .hv-guide .gg-empty,
 .is-home-light .hv-guide .gg-carousel-head,
 .is-home-light .hv-guide .gg-dots span {
-  color: #6E6E75;
+  color: #8D978B;
 }
 
 .is-home-light .hv-guide .gg-dots span {
-  background: #D6D6D0;
+  background: #2F372F;
 }
 
 .is-home-light .hv-guide .gg-dots span.is-active {
-  background: #4D7C0F;
+  background: #A3E635;
 }
 
 /* Single column on every width (the older desktop two-column grid squeezed the check-in panel) */
