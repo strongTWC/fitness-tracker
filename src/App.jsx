@@ -3,9 +3,12 @@ import {
   Activity, Check, ChevronDown, Clock3, Dumbbell, Flame,
   LocateFixed, MapPin, Search, UserRound, X,
 } from 'lucide-react'
-import TopThreeChallenge from './components/TopThreeChallenge'
+import GroupLeaderboard from './components/GroupLeaderboard'
 import { TabBar } from './components/ui/tab-bar'
 import { useProfile } from './lib/ProfileProvider.jsx'
+import { checkInAt, fetchMyCheckins } from './lib/fitcheckApi'
+import { bangkokDay, bangkokMonth, dayNumber } from './lib/time'
+import { useRemote } from './lib/useRemote'
 import MonthlyGymProgress, { currentMonthTarget } from './components/MonthlyGymProgress'
 import fitcheckLogo from './assets/fitcheck-logo.png'
 import Guide from './Guide'
@@ -22,10 +25,8 @@ import AccountPanel from './components/AccountPanel'
 import './home-light.css'
 import './tab-bar-host.css'
 
-const CHECKINS_KEY = 'fitcheck-checkins-v1'
 const FEEDBACK_KEY = 'fitcheck-feedback-v1'
 const SUGGESTIONS_KEY = 'fitcheck-gym-suggestions-v1'
-const STREAK_BONUS_KEY = 'fitcheck-first-three-day-bonus-v1'
 
 const gyms = [
   { id: 'ff-centralworld', name: 'Fitness First — CentralWorld', brand: 'Fitness First', address: 'ชั้น 3 CentralWorld, ราชประสงค์', lat: 13.7466, lng: 100.5393 },
@@ -71,27 +72,38 @@ function formatDistance(km) {
   return km < 1 ? `${Math.round(km * 1000)} ม.` : `${km.toFixed(1)} กม.`
 }
 
+// สตรีคเช็คอินต่อเนื่อง (นับตามวันเวลาไทย เหมือนที่ server ใช้ตัดสินโบนัส)
 function getCombo(entries) {
-  const days = [...new Set(entries.map((entry) => new Date(entry.timestamp).toDateString()))]
-    .sort((a, b) => new Date(b) - new Date(a))
+  const days = [...new Set(entries.map((entry) => bangkokDay(entry.timestamp)).filter(Boolean))]
+    .sort()
+    .reverse()
   if (!days.length) return 0
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const latest = new Date(days[0])
-  latest.setHours(0, 0, 0, 0)
-  if ((today - latest) / 86400000 > 1) return 0
+  if (dayNumber(bangkokDay()) - dayNumber(days[0]) > 1) return 0
 
   let streak = 1
-  let previous = latest
-  for (const day of days.slice(1)) {
-    const date = new Date(day)
-    date.setHours(0, 0, 0, 0)
-    if ((previous - date) / 86400000 !== 1) break
+  for (let index = 1; index < days.length; index += 1) {
+    if (dayNumber(days[index - 1]) - dayNumber(days[index]) !== 1) break
     streak += 1
-    previous = date
   }
   return streak
+}
+
+// ขอพิกัดปัจจุบันสำหรับเช็คอิน (server ตรวจระยะจากสาขา) คืน { coords } หรือ { error: ข้อความ }
+function getCheckInPosition() {
+  if (!navigator.geolocation || !window.isSecureContext) {
+    return Promise.resolve({ error: 'ต้องเปิดผ่าน HTTPS และอนุญาต Location เพื่อเช็คอิน' })
+  }
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => resolve({ coords }),
+      (failure) => resolve({
+        error: failure.code === failure.PERMISSION_DENIED
+          ? 'ไม่ได้รับอนุญาตให้ใช้ Location กรุณาอนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง'
+          : 'ค้นหาตำแหน่งไม่สำเร็จ กรุณาลองอีกครั้ง',
+      }),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+    )
+  })
 }
 
 function greetingNow() {
@@ -110,9 +122,16 @@ function MyAvatar({ className = 'fit-avatar' }) {
 
 function App() {
   const [view, setView] = useState('home')
-  const { displayName, avatarUrl } = useProfile()
-  // รูปและชื่อจากบัญชีที่ล็อกอิน แทนที่แถว "คุณ" ใน leaderboard
-  const [checkins, setCheckins] = useState(() => readArray(CHECKINS_KEY))
+  const { user, ready, displayName, avatarUrl } = useProfile()
+  // เช็คอินอ่านจาก server (RLS: เห็นเฉพาะของตัวเอง) ไม่เก็บใน localStorage อีกต่อไป
+  const checkinsRemote = useRemote(fetchMyCheckins, Boolean(user), user?.id ?? '')
+  const checkins = useMemo(() => (checkinsRemote.data ?? []).map((entry) => ({
+    ...entry,
+    gymName: gyms.find((gym) => gym.id === entry.gymId)?.name ?? entry.gymId,
+  })), [checkinsRemote.data])
+  const [checkingIn, setCheckingIn] = useState(false)
+  const [confirmError, setConfirmError] = useState('')
+  const [leaderboardTick, setLeaderboardTick] = useState(0)
   const [selectedGymId, setSelectedGymId] = useState(null)
   const [gymListOpen, setGymListOpen] = useState(false)
   const [confirmGym, setConfirmGym] = useState(null)
@@ -128,36 +147,33 @@ function App() {
   const gymComboRef = useRef(null)
   const gymInputRef = useRef(null)
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(CHECKINS_KEY, JSON.stringify(checkins))
-      localStorage.removeItem('fitcheck-challenge-players-v1') // legacy fake friends, no longer used
-    } catch {
-      setNotice('ไม่สามารถบันทึกข้อมูลในเบราว์เซอร์ได้')
-    }
-  }, [checkins])
-
   const selectedGym = gyms.find((gym) => gym.id === selectedGymId) || null
   const combo = getCombo(checkins)
-  const monthlyEntries = checkins.filter((entry) => {
-    const date = new Date(entry.timestamp)
-    const now = new Date()
-    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()
-  })
-  const monthlyPoints = monthlyEntries.reduce((sum, entry) => sum + (Number(entry.points) || 0), 0)
-  const monthDays = new Set(monthlyEntries.map((entry) => new Date(entry.timestamp).toDateString())).size
+  const thisMonth = bangkokMonth()
+  const monthlyEntries = checkins.filter((entry) => bangkokMonth(entry.timestamp) === thisMonth)
+  const monthlyPoints = monthlyEntries.reduce((sum, entry) => sum + entry.points + entry.bonusPoints, 0)
+  const monthDays = new Set(monthlyEntries.map((entry) => bangkokDay(entry.timestamp))).size
   const monthTarget = currentMonthTarget()
-  // Leaderboard: only the signed-in user, with real monthly points. No fake friends.
-  const lastGym = [...checkins].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0]?.gymName
-  const rankedPlayers = [{
-    id: 'me',
-    name: displayName || 'Tanawat',
-    gym: lastGym || 'ยังไม่มีการเช็คอิน',
-    pts: monthlyPoints,
-    avatarUrl: avatarUrl || undefined,
-    isMe: true,
-  }]
   const monthRingPct = monthTarget ? Math.min(100, (monthDays / monthTarget) * 100) : 0
+
+  // ข้อความสถานะของรายการเช็คอิน: ยังไม่ล็อกอิน / กำลังโหลด / error / ว่าง
+  const checkinsMessage = !ready ? 'กำลังตรวจสอบการเข้าสู่ระบบ…'
+    : !user ? 'เข้าสู่ระบบเพื่อดูประวัติและเช็คอิน'
+    : checkinsRemote.status === 'error' ? checkinsRemote.error.message
+    : checkinsRemote.status === 'ready' ? 'ยังไม่มีประวัติ ลองเลือกสาขาและเช็คอินดูนะ'
+    : 'กำลังโหลดประวัติเช็คอิน…'
+  const checkinsStatusRow = (
+    <li className="hv-row hv-row-empty">
+      <span className="hv-check hv-check-muted" aria-hidden="true"><Dumbbell size={14} /></span>
+      <span className="hv-row-body">
+        <b>{checkinsRemote.status === 'ready' ? 'ยังไม่มีการเช็คอิน' : checkinsMessage}</b>
+        {checkinsRemote.status === 'ready' && <small>เลือกสาขาด้านล่างแล้วเช็คอินได้เลย</small>}
+        {checkinsRemote.status === 'error' && (
+          <small><button type="button" onClick={() => checkinsRemote.reload()}>ลองอีกครั้ง</button></small>
+        )}
+      </span>
+    </li>
+  )
 
   const recentGyms = useMemo(() => {
     const seen = new Set()
@@ -263,36 +279,35 @@ function App() {
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 })
   }
 
-  function checkIn(gym) {
-    if (!gym) return
-    const timestamp = new Date().toISOString()
-    const distance = position
-      ? formatDistance(distanceBetween(position.lat, position.lng, gym.lat, gym.lng))
-      : 'ไม่ได้ระบุ'
-    const nextEntries = [{
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      gymId: gym.id,
-      gymName: gym.name,
-      timestamp,
-      distance,
-      points: 20,
-      bonusPoints: 0,
-    }, ...checkins]
+  // เช็คอินผ่าน RPC check_in: server ตรวจตัวตน ระยะจากสาขา การเช็คอินซ้ำ และคิดคะแนน/โบนัสเอง
+  async function checkIn(gym) {
+    if (!gym || checkingIn) return
+    setCheckingIn(true)
+    setConfirmError('')
+    try {
+      const { coords, error: locationError } = await getCheckInPosition()
+      if (locationError) { setConfirmError(locationError); return }
+      setPosition({ lat: coords.latitude, lng: coords.longitude })
 
-    const bonusClaimed = localStorage.getItem(STREAK_BONUS_KEY) === 'true'
-    const nextCombo = getCombo(nextEntries)
-    if (!bonusClaimed && nextCombo >= 3) {
-      nextEntries[0] = { ...nextEntries[0], points: 30, bonusPoints: 10 }
-      try { localStorage.setItem(STREAK_BONUS_KEY, 'true') } catch { /* Continue without persistent bonus flag. */ }
-      setNotice(`เช็คอินสำเร็จ รับ +20 PTS และโบนัสสตรีคครั้งแรก +10 PTS`)
-    } else {
-      setNotice(`เช็คอินที่ ${gym.name} แล้ว รับ +20 PTS`)
+      const { data, error } = await checkInAt(gym.id, coords.latitude, coords.longitude)
+      if (error) { setConfirmError(error.message); return }
+
+      setNotice(data.bonus_points > 0
+        ? `เช็คอินสำเร็จ รับ +${data.points} PTS และโบนัสสตรีคครั้งแรก +${data.bonus_points} PTS`
+        : `เช็คอินที่ ${gym.name} แล้ว รับ +${data.points} PTS`)
+      setSelectedGymId(null)
+      setGymListOpen(false)
+      setConfirmGym(null)
+      checkinsRemote.reload({ silent: true })
+      setLeaderboardTick((tick) => tick + 1)
+    } finally {
+      setCheckingIn(false)
     }
+  }
 
-    setCheckins(nextEntries)
-    setSelectedGymId(null)
-    setGymListOpen(false)
-    setConfirmGym(null)
+  function openConfirm(gym) {
+    setConfirmError('')
+    setConfirmGym(gym)
   }
 
   function openFooterModal(id) {
@@ -395,17 +410,12 @@ function App() {
                     <span className="hv-check" aria-hidden="true"><Check size={14} /></span>
                     <span className="hv-row-body">
                       <b>{entry.gymName}</b>
-                      <small>{new Date(entry.timestamp).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {entry.distance}</small>
+                      <small>{new Date(entry.timestamp).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
                     </span>
-                    <span className="hv-pts">+{entry.points}</span>
+                    <span className="hv-pts">+{entry.points + entry.bonusPoints}</span>
                   </li>
                 ))}
-                {!checkins.length && (
-                  <li className="hv-row hv-row-empty">
-                    <span className="hv-check hv-check-muted" aria-hidden="true"><Dumbbell size={14} /></span>
-                    <span className="hv-row-body"><b>ยังไม่มีการเช็คอิน</b><small>เลือกสาขาด้านล่างแล้วเช็คอินได้เลย</small></span>
-                  </li>
-                )}
+                {!checkins.length && checkinsStatusRow}
               </ul>
             </section>
 
@@ -415,7 +425,7 @@ function App() {
                   <div><div className="fit-eyebrow">MONTHLY GYM CHALLENGE</div><h2>Top 3 นักเข้ายิม</h2></div>
                   <span>เช็คอิน +20 PTS</span>
                 </header>
-                <TopThreeChallenge players={rankedPlayers} />
+                <GroupLeaderboard user={user} ready={ready} refreshToken={leaderboardTick} onRequestSignIn={() => setView('profile')} />
               </section>
 
               <section className="fit-gym-panel" aria-labelledby="selected-gym-title">
@@ -430,14 +440,20 @@ function App() {
                         : 'เลือกยิมก่อนเช็คอิน'}</small>
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    className={`fit-primary-checkin ${selectedGym ? 'ready' : 'disabled'}`}
-                    onClick={() => selectedGym && setConfirmGym(selectedGym)}
-                    disabled={!selectedGym}
-                  >
-                    <Check size={16} /> เช็คอิน <span>+20</span>
-                  </button>
+                  {user || !ready ? (
+                    <button
+                      type="button"
+                      className={`fit-primary-checkin ${selectedGym && user ? 'ready' : 'disabled'}`}
+                      onClick={() => selectedGym && openConfirm(selectedGym)}
+                      disabled={!selectedGym || !user}
+                    >
+                      <Check size={16} /> เช็คอิน <span>+20</span>
+                    </button>
+                  ) : (
+                    <button type="button" className="fit-primary-checkin ready" onClick={() => setView('profile')}>
+                      <UserRound size={16} /> เข้าสู่ระบบ
+                    </button>
+                  )}
                 </div>
 
                 <div className="fit-gym-combobox" ref={gymComboRef}>
@@ -526,6 +542,7 @@ function App() {
                     </div>
                   )}
                 </div>
+                {ready && !user && <p className="fit-notice" role="status">เข้าสู่ระบบเพื่อเช็คอินและเก็บคะแนนของคุณ</p>}
                 {notice && <p className="fit-notice" role="status">{notice}</p>}
               </section>
             </div>
@@ -552,12 +569,15 @@ function App() {
                 {checkins.map((entry) => (
                   <article className="fit-history-row" key={entry.id}>
                     <span className="fit-gym-icon"><Clock3 size={17} /></span>
-                    <span><b>{entry.gymName}</b><small>{new Date(entry.timestamp).toLocaleString('th-TH')} · {entry.distance}</small></span>
-                    <strong>+{entry.points} PTS</strong>
+                    <span><b>{entry.gymName}</b><small>{new Date(entry.timestamp).toLocaleString('th-TH')}{entry.bonusPoints > 0 ? ` · โบนัสสตรีค +${entry.bonusPoints}` : ''}</small></span>
+                    <strong>+{entry.points + entry.bonusPoints} PTS</strong>
                   </article>
                 ))}
               </div>
-            ) : <p className="fit-empty-history">ยังไม่มีประวัติ ลองเลือกสาขาและเช็คอินดูนะ</p>}
+            ) : <p className="fit-empty-history" role={checkinsRemote.status === 'error' ? 'alert' : 'status'}>{checkinsMessage}</p>}
+            {checkinsRemote.status === 'error' && (
+              <button type="button" className="fit-backup-button" onClick={() => checkinsRemote.reload()}>ลองอีกครั้ง</button>
+            )}
           </section>
         )}
 
@@ -570,7 +590,7 @@ function App() {
             <AccountPanel />
             <section className="fit-backup-panel" aria-labelledby="backup-title">
               <h2 id="backup-title">สำรองข้อมูล</h2>
-              <p>ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ดาวน์โหลดไฟล์ JSON เก็บไว้ก่อนเปลี่ยนเครื่องหรือล้างแคช</p>
+              <p>ประวัติเช็คอินและคะแนนใหม่เก็บในบัญชีออนไลน์ของคุณแล้ว ไฟล์นี้สำรองเฉพาะข้อมูลที่ยังอยู่ในเบราว์เซอร์เครื่องนี้ (ประวัติเช็คอินเดิม เป้าหมายรายเดือน ข้อความที่ส่งถึงผู้พัฒนา) ดาวน์โหลดเก็บไว้ก่อนเปลี่ยนเครื่องหรือล้างแคช</p>
               <button type="button" className="fit-backup-button" onClick={downloadLocalBackup}>ส่งออกข้อมูลเป็น JSON</button>
             </section>
           </section>
@@ -582,14 +602,17 @@ function App() {
       </div>
 
       {confirmGym && (
-        <div className="fit-confirm-backdrop" role="presentation" onClick={() => setConfirmGym(null)}>
+        <div className="fit-confirm-backdrop" role="presentation" onClick={() => !checkingIn && setConfirmGym(null)}>
           <section className="fit-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="checkin-confirm-title" onClick={(event) => event.stopPropagation()}>
             <span className="fit-confirm-icon"><MapPin size={22} /></span>
             <h2 id="checkin-confirm-title">ยืนยันเช็คอินที่ {confirmGym.name}?</h2>
-            <p>เช็คอินครั้งนี้รับ +20 PTS{combo === 2 ? ' และอาจได้รับโบนัสสตรีค +10 PTS' : ''}</p>
+            <p>เช็คอินครั้งนี้รับ +20 PTS{combo === 2 ? ' และอาจได้รับโบนัสสตรีค +10 PTS (ครั้งเดียวต่อบัญชี)' : ''} ระบบจะตรวจตำแหน่งของคุณว่าอยู่ใกล้สาขา</p>
+            {confirmError && <p className="fit-notice" role="alert">{confirmError}</p>}
             <div className="fit-confirm-actions">
-              <button type="button" className="fit-confirm-cancel" onClick={() => setConfirmGym(null)}>ยกเลิก</button>
-              <button type="button" className="fit-confirm-submit" onClick={() => checkIn(confirmGym)}><Check size={15} /> ยืนยันเช็คอิน</button>
+              <button type="button" className="fit-confirm-cancel" onClick={() => setConfirmGym(null)} disabled={checkingIn}>ยกเลิก</button>
+              <button type="button" className="fit-confirm-submit" onClick={() => checkIn(confirmGym)} disabled={checkingIn}>
+                <Check size={15} /> {checkingIn ? 'กำลังเช็คอิน…' : confirmError ? 'ลองอีกครั้ง' : 'ยืนยันเช็คอิน'}
+              </button>
             </div>
           </section>
         </div>
@@ -607,7 +630,7 @@ function App() {
                 <p>เช็คอินที่สาขายิมเพื่อสะสมคะแนนและสร้างความต่อเนื่องในการออกกำลังกาย</p>
                 <div><b>+20 PTS</b><span>ทุกครั้งที่เช็คอิน</span></div>
                 <div><b>+10 PTS</b><span>โบนัสครั้งเดียว เมื่อทำสตรีคเช็คอินครบ 3 วันต่อเนื่อง</span></div>
-                <small>โบนัสสตรีคมอบให้ได้หนึ่งครั้งต่อเบราว์เซอร์</small>
+                <small>โบนัสสตรีคมอบให้ได้หนึ่งครั้งต่อบัญชี และต้องอยู่ในรัศมีสาขาจึงจะเช็คอินได้</small>
               </div>
             ) : (
               <form className="fit-footer-form" onSubmit={submitFooterForm}>

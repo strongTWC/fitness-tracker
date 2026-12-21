@@ -9,5 +9,6 @@
 3. `tests/shim_storage.sql`
 4. `migrations/0002_profile_avatar.sql`
 5. `migrations/0003_own_data_only.sql`
-6. `tests/rls.test.sql` และ `tests/avatar.test.sql`
+6. `migrations/0004_ai_data_foundation.sql`
+7. `tests/rls.test.sql`, `tests/avatar.test.sql` และ `tests/groups.test.sql`
 
