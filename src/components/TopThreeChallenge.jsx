@@ -15,7 +15,7 @@ function Avatar({ player, name, className }) {
     : <span aria-hidden="true" className={`${className} lb-initial`}>{name.charAt(0).toUpperCase()}</span>
 }
 
-export default function TopThreeChallenge({ players = [], onSimulateFriendCheckin }) {
+export default function TopThreeChallenge({ players = [] }) {
   const sortedPlayers = [...players].sort((a, b) => {
     const scoreDifference = pointsOf(b) - pointsOf(a)
     if (scoreDifference) return scoreDifference
@@ -67,7 +67,6 @@ export default function TopThreeChallenge({ players = [], onSimulateFriendChecki
       </ol>}
 
       {myPlayer && <div className="fit-rank-gap" role="status">{myIndex === 0 ? `คุณนำอันดับ #1 แล้ว (+${lead} PTS)` : `อันดับ #${myIndex + 1} — ขาดอีก ${gap} PTS เพื่อแซง ${ahead?.name || 'อันดับถัดไป'}`}</div>}
-      <button type="button" className="fit-simulate" onClick={onSimulateFriendCheckin}>จำลองเพื่อนเช็กอิน <span>+20 PTS</span></button>
     </section>
   )
 }
