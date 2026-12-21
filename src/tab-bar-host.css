@@ -12,10 +12,10 @@
   }
   /* brand green instead of the component's default orange */
   .fit-tabbar-host .tbb {
-    --tbb-accent: #4D7C0F;
-    --tbb-on-accent: #ffffff;
-    --tbb-text: #6E6E75;
-    --tbb-text-on: #141417;
+    --tbb-accent: #A3E635;
+    --tbb-on-accent: #0B0D0C;
+    --tbb-text: #8D978B;
+    --tbb-text-on: #F2F4EF;
   }
   /* base.css sets a global `button { color: inherit }` outside any layer, which would beat the
      component's layered colour rules, so the tab colours are pinned here */
