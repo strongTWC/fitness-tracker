@@ -12,7 +12,7 @@ export default function AccountPanel() {
   const [error, setError] = useState('')
   const [showSignUp, setShowSignUp] = useState(false)
 
-  // ไม่แสดงอะไรเลยถ้ายังไม่ได้ตั้งค่า Supabase (แอปยังใช้ localStorage ตามเดิม)
+  // ไม่แสดงอะไรเลยถ้ายังไม่ได้ตั้งค่า Supabase (ยังไม่มีบริการออนไลน์ให้ล็อกอิน)
   if (!authAvailable) return null
 
   async function handleSignOut() {
@@ -30,7 +30,7 @@ export default function AccountPanel() {
       {!ready && <p>กำลังตรวจสอบการเข้าสู่ระบบ...</p>}
       {ready && !user && !showSignUp && (
         <>
-          <p>เข้าสู่ระบบด้วย Google การซิงก์คะแนนข้ามเครื่องจะเปิดในขั้นถัดไป ตอนนี้ยังใช้แอปได้โดยไม่ล็อกอิน</p>
+          <p>เข้าสู่ระบบด้วย Google เพื่อเช็คอิน เก็บคะแนนในบัญชี และเล่นกับเพื่อนในกลุ่ม (ดูแผนที่ยิมและ Gym Guide ได้โดยไม่ต้องล็อกอิน)</p>
           <button type="button" className="fit-account-button" onClick={() => setShowSignUp(true)}>
             <LogIn size={16} /> เข้าสู่ระบบด้วย Google
           </button>

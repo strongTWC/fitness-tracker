@@ -2,7 +2,8 @@ import React from 'react'
 import { Crown } from 'lucide-react'
 import '../leaderboard-podium.css'
 
-const isMePlayer = (player) => Boolean(player.isMe || player.id === 'tanawat' || player.name === 'Tanawat')
+// เทียบด้วย isMe เท่านั้น (ห้ามเทียบจากชื่อ: ผู้เล่นคนอื่นอาจตั้งชื่อซ้ำกับเราได้)
+const isMePlayer = (player) => Boolean(player.isMe)
 const displayName = (player) => {
   const name = player.name?.trim() || 'ผู้เล่น'
   return isMePlayer(player) ? `${name} (คุณ)` : name
@@ -59,7 +60,7 @@ export default function TopThreeChallenge({ players = [] }) {
             <Avatar player={player} name={name} className="lb-row-avatar" />
             <div className="lb-row-player">
               <p className="lb-row-name" title={name}>{name}</p>
-              <p className="lb-row-gym" title={`สาขา: ${player.gym || '-'}`}>สาขา: {player.gym || '-'}</p>
+              {player.gym && <p className="lb-row-gym" title={`สาขา: ${player.gym}`}>สาขา: {player.gym}</p>}
             </div>
             <span className="lb-row-pts">{pointsOf(player)}<small> PTS</small></span>
           </li>

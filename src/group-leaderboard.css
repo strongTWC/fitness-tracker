@@ -1,0 +1,40 @@
+/* กลุ่ม + leaderboard บนการ์ด Top 3 (พื้นหลังการ์ด #141816, สีเน้น lime #a3e635) */
+.gl-root{display:grid;gap:12px;min-width:0}
+
+.gl-toolbar{display:flex;gap:8px;align-items:center;min-width:0}
+.gl-select{flex:1;min-width:0}
+.gl-select select{width:100%;min-height:44px;padding:0 12px;border:1px solid #2f382f;border-radius:12px;background:#0f1210;color:#f2f4ef;font:inherit;font-size:14px}
+.gl-select select:focus-visible,.gl-form input:focus-visible,.gl-btn:focus-visible{outline:2px solid #a3e635;outline-offset:2px}
+.gl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.gl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#a3e635;color:#182012;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gl-btn:disabled{opacity:.55;cursor:not-allowed}
+.gl-btn-ghost{background:transparent;color:#f2f4ef;border:1px solid #3a4539;font-weight:600}
+
+.gl-manage{display:grid;gap:12px;padding:12px;border:1px solid #252d28;border-radius:14px;background:#0f1210}
+.gl-form{display:grid;gap:8px;min-width:0}
+.gl-form label{display:grid;gap:6px;min-width:0;font-size:12px;color:#a2ab9e}
+.gl-form input{width:100%;min-height:44px;padding:0 12px;border:1px solid #2f382f;border-radius:12px;background:#141816;color:#f2f4ef;font:inherit;font-size:14px}
+.gl-form input::placeholder{color:#6f786c}
+.gl-form > span{font-size:12px;color:#a2ab9e}
+.gl-error{margin:0;font-size:12px;line-height:1.5;color:#f0b179}
+
+.gl-invite{display:grid;gap:6px;padding:12px;border:1px solid #33422b;border-radius:14px;background:#182216}
+.gl-invite small{font-size:11px;line-height:1.5;color:#a2ab9e}
+.gl-invite code{display:block;padding:10px 12px;border-radius:10px;background:#0f1210;color:#a3e635;font-size:16px;font-weight:700;letter-spacing:.08em;word-break:break-all;user-select:all}
+.gl-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.gl-empty{display:grid;justify-items:center;gap:8px;padding:18px 12px;border:1px dashed #33422b;border-radius:14px;text-align:center;color:#a2ab9e}
+.gl-empty > svg{color:#a3e635}
+.gl-empty b{color:#f2f4ef;font-size:14px}
+.gl-empty p{margin:0;max-width:34ch;font-size:12px;line-height:1.6}
+.gl-empty .gl-form{width:100%;max-width:340px;text-align:left}
+
+.gl-loading{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:18px 0;font-size:13px;color:#a2ab9e}
+.gl-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#1b221b;color:#c9d1c4;font-size:12px;line-height:1.5}
+.gl-notice-error{background:#2a1f17;color:#f0b179}
+.gl-updated{margin:0;font-size:11px;color:#8d978b;text-align:center}
+
+.gl-spin{animation:gl-spin 1s linear infinite}
+@keyframes gl-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gl-spin{animation:none}}
