@@ -23,7 +23,6 @@ import './home-light.css'
 import './tab-bar-host.css'
 
 const CHECKINS_KEY = 'fitcheck-checkins-v1'
-const PLAYERS_KEY = 'fitcheck-challenge-players-v1'
 const FEEDBACK_KEY = 'fitcheck-feedback-v1'
 const SUGGESTIONS_KEY = 'fitcheck-gym-suggestions-v1'
 const STREAK_BONUS_KEY = 'fitcheck-first-three-day-bonus-v1'
@@ -37,13 +36,6 @@ const gyms = [
   { id: 'jetts-silom', name: 'Jetts 24 Hour Fitness — Silom Complex', brand: 'Jetts', address: 'ชั้น 4 Silom Complex, สีลม', lat: 13.7291, lng: 100.5341 },
   { id: 'jetts-rama9', name: 'Jetts 24 Hour Fitness — Central Rama 9', brand: 'Jetts', address: 'ชั้น 6 Central Rama 9, พระราม 9', lat: 13.7586, lng: 100.5662 },
   { id: 'jetts-ratchada', name: 'Jetts 24 Hour Fitness — The Street Ratchada', brand: 'Jetts', address: 'ชั้น 2 The Street Ratchada, รัชดาภิเษก', lat: 13.7692, lng: 100.5748 },
-]
-
-const initialPlayers = [
-  { id: 'pimchanok', name: 'Pimchanok', gym: 'Fitness First — CentralWorld', pts: 240 },
-  { id: 'tanawat', name: 'Tanawat', gym: 'ยังไม่มีการเช็คอิน', pts: 180, isMe: true },
-  { id: 'nattapong', name: 'Nattapong', gym: 'Jetts 24 Hour Fitness — Silom Complex', pts: 160 },
-  { id: 'siriporn', name: 'Siriporn', gym: 'Fitness First — The EmQuartier', pts: 140 },
 ]
 
 const navItems = [
@@ -121,10 +113,6 @@ function App() {
   const { displayName, avatarUrl } = useProfile()
   // รูปและชื่อจากบัญชีที่ล็อกอิน แทนที่แถว "คุณ" ใน leaderboard
   const [checkins, setCheckins] = useState(() => readArray(CHECKINS_KEY))
-  const [players, setPlayers] = useState(() => readArray(PLAYERS_KEY, initialPlayers))
-  const rankedPlayers = players.map((player) => (player.isMe
-    ? { ...player, name: displayName || player.name, avatarUrl: avatarUrl || undefined }
-    : player))
   const [selectedGymId, setSelectedGymId] = useState(null)
   const [gymListOpen, setGymListOpen] = useState(false)
   const [confirmGym, setConfirmGym] = useState(null)
@@ -143,11 +131,11 @@ function App() {
   useEffect(() => {
     try {
       localStorage.setItem(CHECKINS_KEY, JSON.stringify(checkins))
-      localStorage.setItem(PLAYERS_KEY, JSON.stringify(players))
+      localStorage.removeItem('fitcheck-challenge-players-v1') // legacy fake friends, no longer used
     } catch {
       setNotice('ไม่สามารถบันทึกข้อมูลในเบราว์เซอร์ได้')
     }
-  }, [checkins, players])
+  }, [checkins])
 
   const selectedGym = gyms.find((gym) => gym.id === selectedGymId) || null
   const combo = getCombo(checkins)
@@ -159,6 +147,16 @@ function App() {
   const monthlyPoints = monthlyEntries.reduce((sum, entry) => sum + (Number(entry.points) || 0), 0)
   const monthDays = new Set(monthlyEntries.map((entry) => new Date(entry.timestamp).toDateString())).size
   const monthTarget = currentMonthTarget()
+  // Leaderboard: only the signed-in user, with real monthly points. No fake friends.
+  const lastGym = [...checkins].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0]?.gymName
+  const rankedPlayers = [{
+    id: 'me',
+    name: displayName || 'Tanawat',
+    gym: lastGym || 'ยังไม่มีการเช็คอิน',
+    pts: monthlyPoints,
+    avatarUrl: avatarUrl || undefined,
+    isMe: true,
+  }]
   const monthRingPct = monthTarget ? Math.min(100, (monthDays / monthTarget) * 100) : 0
 
   const recentGyms = useMemo(() => {
@@ -292,34 +290,9 @@ function App() {
     }
 
     setCheckins(nextEntries)
-    setPlayers((current) => {
-      const me = current.find((player) => player.isMe || player.id === 'tanawat')
-      const updatedMe = {
-        ...(me || {}),
-        id: 'tanawat',
-        name: 'Tanawat',
-        gym: gym.name,
-        pts: (Number(me?.pts) || 0) + 20 + (nextCombo >= 3 && !bonusClaimed ? 10 : 0),
-        isMe: true,
-      }
-      return me
-        ? current.map((player) => player.id === me.id ? updatedMe : player)
-        : [...current, updatedMe]
-    })
     setSelectedGymId(null)
     setGymListOpen(false)
     setConfirmGym(null)
-  }
-
-  function simulateFriendCheckin() {
-    setPlayers((current) => {
-      const friend = [...current]
-        .filter((player) => !player.isMe && player.id !== 'tanawat')
-        .sort((a, b) => (Number(b.pts) || 0) - (Number(a.pts) || 0))[0]
-      return friend
-        ? current.map((player) => player.id === friend.id ? { ...player, pts: (Number(player.pts) || 0) + 20 } : player)
-        : current
-    })
   }
 
   function openFooterModal(id) {
@@ -442,7 +415,7 @@ function App() {
                   <div><div className="fit-eyebrow">MONTHLY GYM CHALLENGE</div><h2>Top 3 นักเข้ายิม</h2></div>
                   <span>เช็คอิน +20 PTS</span>
                 </header>
-                <TopThreeChallenge players={rankedPlayers} onSimulateFriendCheckin={simulateFriendCheckin} />
+                <TopThreeChallenge players={rankedPlayers} />
               </section>
 
               <section className="fit-gym-panel" aria-labelledby="selected-gym-title">
