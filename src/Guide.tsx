@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { getExerciseImages } from './lib/exerciseImages'
 import {
   Activity,
   Bike,
@@ -323,6 +324,7 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
   const [muscleFilter, setMuscleFilter] = useState<string>('all')
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front')
+  const [exerciseName, setExerciseName] = useState<string | null>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeTile, setActiveTile] = useState(0)
 
@@ -365,6 +367,7 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
     const sec = cat?.sections.find((s) => s.id === secId)
     return cat && sec ? { cat, sec } : null
   }, [selectedKey])
+  const activeEx = selected ? (selected.sec.exercises.find((e) => e === exerciseName) ?? selected.sec.exercises[0]) : null
 
   function selectSection(catId: string, secId: string) {
     setSelectedKey(`${catId}/${secId}`)
@@ -560,15 +563,37 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
             </div>
           )}
 
-          <div className="gg-photo-panel">
-            {(['ท่าเริ่มต้น', 'ท่าสุดท้าย'] as const).map((label) => (
-              <div className="gg-photo-slot" key={label}>
-                <span className="gg-photo-label">{label}</span>
-                {/* No per-exercise photos exist in the repo yet; slot stays empty until they are supplied. */}
-                <div className="gg-photo-empty">ยังไม่มีรูปท่านี้</div>
-              </div>
-            ))}
-          </div>
+          {(() => {
+            const images = activeEx ? getExerciseImages(activeEx) : null
+            return (
+              <>
+                <div className="gg-photo-panel">
+                  {images ? (
+                    (['start', 'finish'] as const).map((step) => {
+                      const label = step === 'start' ? images.startLabel : images.finishLabel
+                      return (
+                        <div className="gg-photo-slot" key={step}>
+                          <span className="gg-photo-label">{step === 'start' ? 'ท่าเริ่มต้น' : 'ท่าสุดท้าย'}</span>
+                          <img className="gg-photo-img" src={images[step]} alt={`${activeEx} ${label}`} loading="lazy" decoding="async" />
+                          <span className="gg-photo-step">{label}</span>
+                        </div>
+                      )
+                    })
+                  ) : (
+                    (['ท่าเริ่มต้น', 'ท่าสุดท้าย'] as const).map((label) => (
+                      <div className="gg-photo-slot" key={label}>
+                        <span className="gg-photo-label">{label}</span>
+                        <div className="gg-photo-empty">ยังไม่มีรูปท่านี้</div>
+                      </div>
+                    ))
+                  )}
+                </div>
+                {images && (
+                  <p className="gg-photo-note">ภาพประกอบเบื้องต้น ยังไม่ผ่านการตรวจจากเทรนเนอร์ ใช้ดูท่าโดยประมาณเท่านั้น</p>
+                )}
+              </>
+            )
+          })()}
 
           <div className="anatomy-layout">
             <AnatomyDiagram label={selected.sec.label} viewMode={viewMode} zone={selected.sec.zone} />
@@ -576,9 +601,26 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
               <section className="anatomy-box">
                 <h4>ท่าแนะนำ</h4>
                 <ul>
-                  {selected.sec.exercises.map((ex) => (
-                    <li key={ex}>{ex}</li>
-                  ))}
+                  {selected.sec.exercises.map((ex) => {
+                    const mapped = getExerciseImages(ex) !== null
+                    const isActive = mapped && ex === activeEx
+                    return (
+                      <li key={ex}>
+                        {mapped ? (
+                          <button
+                            type="button"
+                            className={`gg-ex-btn${isActive ? ' is-active' : ''}`}
+                            aria-pressed={isActive}
+                            onClick={() => setExerciseName(ex)}
+                          >
+                            {ex}
+                          </button>
+                        ) : (
+                          ex
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               </section>
               <section className="anatomy-box">
