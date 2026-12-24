@@ -375,9 +375,6 @@ function App() {
           <div className="fit-content hv">
             <header className="hv-top">
               <MyAvatar className="hv-avatar" />
-              <button type="button" className="hv-icon-btn" aria-label="ค้นหาสาขายิม" onClick={() => gymInputRef.current?.focus()}>
-                <Search size={18} aria-hidden="true" />
-              </button>
             </header>
 
             <div className="hv-greeting">
