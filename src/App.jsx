@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import {
   Activity, Check, ChevronDown, Clock3, Dumbbell, Flame,
   LocateFixed, MapPin, Search, UserRound, X,
@@ -27,6 +27,7 @@ import './home-carousel-ring.css'
 import './tab-bar-host.css'
 import './press-feedback.css'
 import './secondary-light.css'
+const ProfileGlassToggle = lazy(() => import('./components/ProfileGlassToggle'))
 
 const FEEDBACK_KEY = 'fitcheck-feedback-v1'
 const SUGGESTIONS_KEY = 'fitcheck-gym-suggestions-v1'
@@ -526,7 +527,9 @@ function App() {
           <section className="fit-secondary-view">
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>
             <h1>โปรไฟล์ของฉัน</h1>
-            <button type="button" className="fit-theme-toggle" aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'สลับเป็นโหมดมืด (ดำ-เขียว)' : 'สลับเป็นโหมดสว่าง (ขาว-ครีม)'}</button>
+            <Suspense fallback={<button type="button" className="fit-theme-toggle" aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'สลับเป็นโหมดมืด (ดำ-เขียว)' : 'สลับเป็นโหมดสว่าง (ขาว-ครีม)'}</button>}>
+              <ProfileGlassToggle checked={theme === 'dark'} onChange={(checked) => setTheme(checked ? 'dark' : 'light')} />
+            </Suspense>
             <article className="fit-profile-card"><MyAvatar className="fit-profile-photo" /><div><h2>{displayName || 'Tanawat'}</h2><p>{checkins.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
             <AccountPanel />
             <section className="fit-backup-panel" aria-labelledby="backup-title">

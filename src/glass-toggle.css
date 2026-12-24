@@ -1,0 +1,44 @@
+/* Only Tailwind theme and utilities; no global preflight/reset for the existing app. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components/aicanvas/glass-toggle.tsx";
+
+.fit-glass-toggle {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+  margin: 0 auto 14px;
+  padding: 12px 18px;
+  color: #e4efed;
+  border: 1px solid rgba(192,232,222,.19);
+  border-radius: 20px;
+  background: linear-gradient(135deg,rgba(19,75,66,.43),rgba(9,30,37,.66));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: none;
+}
+.fit-glass-toggle > div {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;}
+.fit-glass-toggle > div > div:first-child {display:flex;flex-direction:column;min-width:0;text-align:left;}
+.fit-glass-toggle [id] {color:#e4efed;font-size:14px;font-weight:600;}
+.fit-glass-toggle span[style] {color:#aecdc3!important;opacity:1!important;font-size:12px;}
+.fit-glass-toggle [role="switch"] {
+  flex:none; position:relative; height:44px; width:56px; padding:0; border-radius:999px;
+  border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;cursor:pointer;
+}
+.fit-glass-toggle [role="switch"]::before {
+  content:"";position:absolute;inset:6px 0;border-radius:999px;
+  background:#233b40;border:1px solid #69848a;transition:background-color .18s,border-color .18s;
+}
+.fit-glass-toggle [role="switch"][aria-checked="true"]::before {background:#38b96f;border-color:#62cc8c;}
+.fit-glass-toggle [role="switch"] > div:first-child,
+.fit-glass-toggle [role="switch"] > div > div {display:none;}
+.fit-glass-toggle [role="switch"] > div:nth-child(2) {
+  z-index:1;position:absolute;top:50%;height:24px;width:24px;border-radius:50%;background:#f1fffa!important;box-shadow:none!important;
+}
+.fit-glass-toggle [role="switch"]:focus-visible {outline:2px solid #c4f7d7;outline-offset:3px;}
+.fit-app[data-theme="light"] .fit-glass-toggle {
+  background:rgba(255,255,255,.72);border-color:#c6d5c7;color:#15291d;
+}
+.fit-app[data-theme="light"] .fit-glass-toggle [id] {color:#15291d;}
+.fit-app[data-theme="light"] .fit-glass-toggle span[style] {color:#385548!important;}
+.fit-app[data-theme="light"] .fit-glass-toggle [role="switch"]:focus-visible {outline-color:#207b41;}
+@media(prefers-reduced-motion:reduce){.fit-glass-toggle [role="switch"]::before{transition:none;}}
