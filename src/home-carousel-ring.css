@@ -1,0 +1,130 @@
+/* Home (dark theme, default): base rules for the muscle-group carousel and the monthly ring.
+   Light-theme overrides live in home-light.css and keep priority (same specificity, later import). */
+
+/* Ring: explicit size and visible track. Without these, the SVG circles fall back to the
+   default black fill and the svg grows to its intrinsic size, which renders as a solid black ring. */
+.hv-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex: none;
+}
+
+.hv-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.hv-ring-track {
+  fill: none;
+  stroke: #2F372F;
+  stroke-width: 12;
+}
+
+.hv-ring-fill {
+  fill: none;
+  stroke: #A3E635;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 314.16;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+/* Carousel: keep the scroll track inside the card so the page never scrolls sideways. */
+.hv-guide {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  contain: inline-size;
+}
+
+.hv-guide .gg-carousel,
+.hv-guide .gg-track {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Desktop: show every muscle group in a grid instead of a horizontal scroll row. */
+@media (min-width: 900px) {
+  .hv-guide .gg-track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .hv-guide .gg-tile {
+    flex: none;
+    width: auto;
+  }
+
+  .hv-guide .gg-arrows,
+  .hv-guide .gg-dots {
+    display: none;
+  }
+}
+
+/* Monthly summary (dark theme): ring on the left, stats on the right. Light theme overrides in home-light.css. */
+.hv-activity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 22px;
+  background: #141816;
+}
+
+.hv-ring-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.hv-ring-text b {
+  color: #F2F4EF;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.hv-ring-text small {
+  margin-top: 4px;
+  color: #8D978B;
+  font-size: 12px;
+}
+
+.hv-stats {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.hv-stats li {
+  display: grid;
+  gap: 2px;
+}
+
+.hv-stats small {
+  color: #8D978B;
+  font-size: 12px;
+}
+
+.hv-stats b {
+  color: #F2F4EF;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hv-stats em {
+  font-style: normal;
+  font-size: 12px;
+  color: #8D978B;
+}
