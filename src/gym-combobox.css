@@ -136,3 +136,31 @@
   margin: 10px 0 0;
   text-align: center;
 }
+
+/* Native HTML select: iOS Safari controls the system dropdown/popup. */
+.fit-gym-native-picker { display:grid; gap:9px; min-width:0; }
+.fit-native-gym-select { display:grid; grid-template-columns:18px minmax(0,1fr) 17px; align-items:center; gap:8px; position:relative; min-width:0; min-height:46px; border:1px solid var(--fit-line); border-radius:10px; background:#101310; color:var(--fit-muted); padding:0 12px; }
+.fit-native-gym-select:focus-within { border-color:var(--fit-lime); outline:1px solid var(--fit-lime); }
+.fit-native-gym-select > svg { pointer-events:none; }
+.fit-native-gym-select select { grid-column:1/-1; grid-row:1; appearance:none; -webkit-appearance:none; position:absolute; inset:0; width:100%; min-width:0; min-height:44px; padding:0 38px; border:0; border-radius:10px; background:transparent; color:#f2f5ef; font:inherit; font-size:14px; text-overflow:ellipsis; outline:none; cursor:pointer; }
+.fit-native-gym-select > svg:first-child { grid-column:1; grid-row:1; position:relative; z-index:1; }
+.fit-native-gym-select > svg:last-child { grid-column:3; grid-row:1; position:relative; z-index:1; }
+.fit-native-gym-select select option,.fit-native-gym-select select optgroup { background:#171c17; color:#f2f5ef; }
+.fit-native-gym-select select:invalid { color:var(--fit-muted); }
+.fit-native-gym-actions { display:flex; gap:7px; flex-wrap:wrap; }
+.fit-native-gym-actions > button { flex:1 1 130px; min-height:42px; justify-content:center; }
+.fit-native-gym-filter { display:flex; align-items:center; gap:6px; border:1px solid var(--fit-line); border-radius:8px; background:var(--fit-card-raised); color:var(--fit-muted); cursor:pointer; font:inherit; font-size:12px; padding:8px; }
+.fit-native-gym-filter[aria-expanded="true"] { border-color:var(--fit-lime); color:var(--fit-lime); }
+.fit-native-gym-filter[aria-expanded="true"] > svg:last-child { transform:rotate(180deg); }
+.fit-native-gym-filter span { font-size:10px; color:inherit; }
+.fit-native-gym-filters { display:grid; gap:10px; padding:10px; border:1px solid var(--fit-line); border-radius:10px; background:var(--fit-card); }
+.fit-native-gym-filters .fit-combobox-input input { font-size:16px; }
+.fit-native-gym-results { display:flex; justify-content:space-between; gap:8px; align-items:center; color:var(--fit-muted); font-size:12px; }
+.fit-native-gym-results button { color:inherit; background:transparent; border:none; text-decoration:underline; cursor:pointer; padding:8px 0; font:inherit; }
+.fit-gym-native-picker button:focus-visible { outline:2px solid var(--fit-lime); outline-offset:2px; }
+.fit-app[data-theme="light"] .fit-native-gym-select,.fit-app[data-theme="light"] .fit-native-gym-filters { background:#fff; border-color:#d4d9d0; color:#53634f; }
+.fit-app[data-theme="light"] .fit-native-gym-select select,.fit-app[data-theme="light"] .fit-native-gym-select select option,.fit-app[data-theme="light"] .fit-native-gym-select select optgroup { color:#172116; }
+.fit-app[data-theme="light"] .fit-native-gym-select select option,.fit-app[data-theme="light"] .fit-native-gym-select select optgroup { background:#fff; }
+.fit-app[data-theme="light"] .fit-native-gym-filter { background:#f3f6ef; color:#53634f; border-color:#d4d9d0; }
+.fit-app[data-theme="light"] .fit-native-gym-filter[aria-expanded="true"] { color:#31560a; border-color:#4d7c0f; }
+.fit-app[data-theme="light"] .fit-native-gym-results { color:#53634f; }
