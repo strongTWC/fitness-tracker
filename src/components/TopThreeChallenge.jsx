@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Crown } from 'lucide-react'
 import '../leaderboard-podium.css'
 
@@ -11,8 +11,9 @@ const displayName = (player) => {
 const pointsOf = (player) => Number(player.pts) || 0
 
 function Avatar({ player, name, className }) {
-  return player.avatarUrl
-    ? <img src={player.avatarUrl} alt={`${name} avatar`} className={className} loading="lazy" />
+  const [failedUrl, setFailedUrl] = useState(null)
+  return player.avatarUrl && failedUrl !== player.avatarUrl
+    ? <img src={player.avatarUrl} alt="" aria-hidden="true" className={className} loading="lazy" onError={() => setFailedUrl(player.avatarUrl)} />
     : <span aria-hidden="true" className={`${className} lb-initial`}>{name.charAt(0).toUpperCase()}</span>
 }
 

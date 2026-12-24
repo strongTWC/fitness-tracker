@@ -494,7 +494,7 @@ function App() {
         )}
 
         {view === 'activity' && (
-          <section className="fit-secondary-view">
+          <section className="fit-secondary-view fit-activity-log">
             <div className="fit-eyebrow"><span /> CHECK-IN LOG</div>
             <h1>กิจกรรมของฉัน</h1>
             <p>ประวัติการเช็คอินและคะแนนที่ได้รับ</p>
