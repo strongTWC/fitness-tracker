@@ -744,6 +744,10 @@
   color: #8D978B;
 }
 
+.is-home-light .hv-guide .gg-carousel-head h3 {
+  color: #111111;
+}
+
 .is-home-light .hv-guide .gg-dots span {
   background: #2F372F;
 }
