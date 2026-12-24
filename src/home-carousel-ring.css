@@ -128,3 +128,15 @@
   font-size: 12px;
   color: #8D978B;
 }
+
+/* Dark Home: summary card and monthly progress card share one surface, border and spacing (light theme has its own rules in home-light.css). */
+.fit-app:not(.is-home-light) .hv-activity {
+  border: 1px solid #2b332a;
+}
+
+.fit-app:not(.is-home-light) .hv .mgp-card {
+  margin: 14px 0 0;
+  border: 1px solid #2b332a;
+  border-radius: 22px;
+  background: #141816;
+}
