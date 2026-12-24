@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getExerciseImages } from './lib/exerciseImages'
 import {
   Activity,
@@ -8,6 +8,10 @@ import {
   Dumbbell,
   Flame,
   HeartPulse,
+  Grid2X2,
+  Maximize2,
+  ListChecks,
+  ChevronDown,
   MoveRight,
   Search,
   ShieldCheck,
@@ -15,9 +19,9 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import './guide-anatomy.css'
 import './gym-guide-base.css'
 import './gym-guide-picker.css'
+import './gym-guide-focus.css'
 import chestImg from './assets/guide/chest.png'
 import shouldersImg from './assets/guide/shoulders.png'
 import backImg from './assets/guide/back.png'
@@ -288,60 +292,6 @@ const categories: GuideCategory[] = [
   },
 ]
 
-function AnatomyDiagram({
-  label,
-  viewMode,
-  zone,
-}: {
-  label: string
-  viewMode: 'front' | 'back'
-  zone: string
-}) {
-  return (
-    <div className="anatomy-diagram-wrap" aria-label={label}>
-      <svg className="anatomy-svg" viewBox="0 0 220 320" role="img" aria-label={label}>
-        <circle cx="110" cy="36" r="20" className="anatomy-body" />
-        <path
-          d="M72 72 Q110 58 148 72 L162 125 L138 132 L134 195 L86 195 L82 132 L58 125 Z"
-          className={`anatomy-body ${viewMode === 'front' ? 'is-front' : 'is-back'}`}
-        />
-        <path
-          d="M58 76 L34 145 L48 152 L72 95 Z M162 76 L186 145 L172 152 L148 95 Z"
-          className={`anatomy-body ${zone === 'frontDelts' || zone === 'rearDelts' || zone === 'biceps' || zone === 'triceps' ? 'anatomy-highlight' : ''}`}
-        />
-        <path
-          d="M88 195 L82 302 L103 302 L108 212 L112 212 L117 302 L138 302 L132 195 Z"
-          className={`anatomy-body ${zone === 'quads' || zone === 'hamstrings' ? 'anatomy-highlight' : ''}`}
-        />
-        <rect
-          x="84"
-          y="76"
-          width="52"
-          height="32"
-          rx="8"
-          className={
-            zone === 'upperChest' || zone === 'lowerChest' || zone === 'upperBack'
-              ? 'anatomy-highlight-fill'
-              : 'anatomy-subtle-fill'
-          }
-        />
-        <rect
-          x="92"
-          y="114"
-          width="36"
-          height="58"
-          rx="8"
-          className={
-            zone === 'abs' || zone === 'lowerBack' || zone === 'cardio' || zone === 'yoga'
-              ? 'anatomy-highlight-fill'
-              : 'anatomy-subtle-fill'
-          }
-        />
-      </svg>
-    </div>
-  )
-}
-
 export default function Guide({
   variant = 'full',
   initialCategory = null,
@@ -359,7 +309,15 @@ export default function Guide({
     const cat = categories.find((c) => c.id === initialCategory)
     return cat ? `${cat.id}/${cat.sections[0].id}` : null
   })
-  const [viewMode, setViewMode] = useState<'front' | 'back'>('front')
+  const pickerRef = useRef<HTMLDialogElement>(null)
+  const detailRef = useRef<HTMLElement>(null)
+  const previewRef = useRef<HTMLDialogElement>(null)
+  const [preview, setPreview] = useState<{ src: string; alt: string } | null>(null)
+  useEffect(() => {
+    const dialog = previewRef.current
+    if (preview && dialog && !dialog.open) dialog.showModal()
+    if (!preview && dialog?.open) dialog.close()
+  }, [preview])
   const [exerciseName, setExerciseName] = useState<string | null>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeTile, setActiveTile] = useState(0)
@@ -372,15 +330,6 @@ export default function Guide({
     sec.label.toLowerCase().includes(q) ||
     sec.exercises.some((ex) => ex.toLowerCase().includes(q)) ||
     sec.tips.some((tip) => tip.toLowerCase().includes(q))
-
-  const muscleCategories = useMemo(
-    () =>
-      categories.filter(
-        (cat) => cat.group === 'muscle' && cat.sections.some((sec) => matchesQuery(cat, sec)),
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [query],
-  )
 
   const pickerItems = useMemo(
     () =>
@@ -412,11 +361,23 @@ export default function Guide({
     const sec = cat?.sections.find((s) => s.id === secId)
     return cat && sec ? { cat, sec } : null
   }, [selectedKey])
+  useEffect(() => {
+    if (!isFull || !selectedKey || !window.matchMedia('(max-width: 1023px)').matches) return
+    const frame = requestAnimationFrame(() => {
+      const screen = detailRef.current?.closest('.fit-guide-screen')
+      screen?.scrollTo({ top: 0, behavior: 'auto' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [isFull, selectedKey])
   const activeEx = selected ? (selected.sec.exercises.find((e) => e === exerciseName) ?? selected.sec.exercises[0]) : null
 
   function selectSection(catId: string, secId: string) {
     setSelectedKey(`${catId}/${secId}`)
-    setViewMode('front')
+    const section = categories.find((c) => c.id === catId)?.sections.find((s) => s.id === secId)
+    const matched = q ? section?.exercises.find((ex) => ex.toLowerCase().includes(q)) : undefined
+    setExerciseName(matched ?? null)
+    setQuery('')
+    pickerRef.current?.close()
   }
 
   function scrollTrack(direction: 1 | -1) {
@@ -433,18 +394,10 @@ export default function Guide({
     setActiveTile(Math.round((el.scrollLeft / max) * (homeCategories.length - 1)))
   }
 
-  return (
-    <section className="gym-guide-section" aria-label="Gym Guide">
-      <div className="gym-guide-header">
-        <div>
-          <span className="gym-guide-kicker">
-            <HeartPulse size={14} /> GYM GUIDE
-          </span>
-          <h2 className="gym-guide-title">Gym Guide</h2>
-        </div>
-      </div>
-
-      <label className="gym-guide-search" aria-label="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส">
+  function renderPicker() {
+    return (
+      <div className="gg-focus-picker">
+        <label className="gym-guide-search" aria-label="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส">
         <Search size={16} />
         <input
           type="search"
@@ -458,6 +411,156 @@ export default function Guide({
           </button>
         )}
       </label>
+          <div className="gg-chips" role="group" aria-label="กรองตามกลุ่มกล้ามเนื้อ">
+            <button type="button" className={muscleFilter === 'all' ? 'is-active' : ''} aria-pressed={muscleFilter === 'all'} onClick={() => setMuscleFilter('all')}>
+              ทั้งหมด
+            </button>
+            {categories
+              .filter((cat) => cat.group === 'muscle')
+              .map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={muscleFilter === cat.id ? 'is-active' : ''}
+                  aria-pressed={muscleFilter === cat.id}
+                  onClick={() => setMuscleFilter(cat.id)}
+                >
+                  {cat.label}
+                </button>
+              ))}
+          </div>
+
+          <div className="gg-picker-head">
+            <h3>กลุ่มกล้ามเนื้อ</h3>
+            <span>{pickerItems.length} กลุ่ม</span>
+          </div>
+          <div className="gg-picker-grid" role="group">
+            {pickerItems.map(({ cat, sec }) => {
+              const key = `${cat.id}/${sec.id}`
+              const isActive = selectedKey === key
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`gg-picker-card${isActive ? ' is-active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => selectSection(cat.id, sec.id)}
+                >
+                  <span className="gg-picker-name">{sec.label}</span>
+                  <span className="gg-picker-tag">{cat.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          {!pickerItems.length && <p className="gg-empty">ไม่พบท่าที่ตรงกับคำค้น</p>}
+
+          {activityCategories.length > 0 && (
+            <div className="gym-guide-group">
+              <h3 className="gym-guide-group-title">กิจกรรม &amp; คลาส</h3>
+              <div className="gym-guide-pills" role="group">
+                {activityCategories.map((cat) => {
+                  const IconComponent = cat.icon
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className="gym-guide-pill"
+                      onClick={() => selectSection(cat.id, cat.sections[0].id)}
+                    >
+                      <IconComponent size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span>{cat.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+      </div>
+    )
+  }
+
+  function renderDetail() {
+    if (!selected || !activeEx) return null
+    const images = getExerciseImages(activeEx)
+    const [title, dose = ''] = activeEx.split(' — ')
+    const isTimed = selected.cat.group === 'activity'
+    const exIndex = selected.sec.exercises.indexOf(activeEx)
+    function switchExercise(direction: 1 | -1) {
+      const next = selected!.sec.exercises[exIndex + direction]
+      if (next) setExerciseName(next)
+    }
+    return (
+      <section ref={detailRef} className="gg-focus-detail" aria-label={selected.sec.label}>
+        <div className="gg-focus-top">
+          {isFull && <button type="button" className="gg-focus-open" onClick={() => pickerRef.current?.showModal()}><Grid2X2 size={17} /> เลือกท่าฝึก <ChevronRight size={15} /></button>}
+          <span className="gg-focus-tag">{selected.sec.label}</span>
+        </div>
+        <div className="gg-focus-heading">
+          <h3 aria-live="polite">{title}</h3>
+          <div className="gg-focus-switch" aria-label="เปลี่ยนท่าฝึก">
+            <button type="button" className="gg-focus-icon" disabled={exIndex === 0} aria-label="ท่าก่อนหน้า" onClick={() => switchExercise(-1)}><ChevronLeft size={19} /></button>
+            <span>{exIndex + 1}/{selected.sec.exercises.length}</span>
+            <button type="button" className="gg-focus-icon" disabled={exIndex >= selected.sec.exercises.length - 1} aria-label="ท่าถัดไป" onClick={() => switchExercise(1)}><ChevronRight size={19} /></button>
+          </div>
+        </div>
+        <label className="gg-focus-select">
+          <span className="gg-visually-hidden">เลือกท่าภายในกลุ่ม</span>
+          <select value={activeEx} onChange={(e) => setExerciseName(e.target.value)}>
+            {selected.sec.exercises.map((ex) => <option key={ex} value={ex}>{ex.split(' — ')[0]}</option>)}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </label>
+        <div className="gg-photo-panel gg-focus-photos">
+          {images ? (['start', 'finish'] as const).map((step) => {
+            const label = step === 'start' ? images.startLabel : images.finishLabel
+            const alt = `${title} · ${label}`
+            return (
+              <button type="button" className="gg-focus-photo" key={`${activeEx}-${step}`} onClick={() => setPreview({src: images[step], alt})} aria-label={`ขยายภาพ ${alt}`}>
+                <LoadableImage className="gg-photo-img" src={images[step]} alt={alt} />
+                <span className="gg-photo-step">{label} <Maximize2 size={13} aria-hidden="true" /></span>
+              </button>
+            )
+          }) : (['ท่าเริ่มต้น', 'ท่าสุดท้าย'] as const).map((label) => <div className="gg-photo-slot" key={label}><div className="gg-photo-empty">ยังไม่มีรูปท่านี้</div><span>{label}</span></div>)}
+        </div>
+        <p className="gg-photo-note">ภาพประกอบเบื้องต้น ยังไม่ผ่านการตรวจจากเทรนเนอร์ ใช้ดูท่าโดยประมาณเท่านั้น</p>
+        {selected.cat.id === 'class' && <p className="gg-photo-note">ภาพเป็นตัวอย่างบางช่วงของ Flow ไม่ใช่ลำดับทั้งหมด</p>}
+        {dose && <div className="gg-focus-dose"><ListChecks size={22} aria-hidden="true" /><strong>{dose}</strong><span>{isTimed ? 'ระยะเวลา' : 'เซต × จำนวนครั้ง / เวลา'}</span></div>}
+        <div className="gg-focus-anatomy">
+          <img src={groupImages[selected.cat.id]} alt={`ภาพประกอบกลุ่ม ${selected.cat.label}`} loading="lazy" decoding="async" />
+          <div><strong>{selected.cat.label}</strong><p>{selected.cat.group === 'muscle' ? 'ภาพประกอบกล้ามเนื้อทั่วไป ไม่ใช่แผนผังกายวิภาคที่ได้รับการรับรอง' : 'ภาพประกอบกิจกรรมทั่วไป'}</p></div>
+        </div>
+        <details className="gg-focus-accordion" key={`${selectedKey}-tips`}><summary>จุดสำคัญ <ChevronDown size={17} /></summary><ul>{selected.sec.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul></details>
+        <details className="gg-focus-accordion" key={`${selectedKey}-exercises`}><summary>ท่าแนะนำในกลุ่ม <ChevronDown size={17} /></summary><div className="gg-focus-exercises">{selected.sec.exercises.map((ex) => <button type="button" key={ex} aria-pressed={activeEx === ex} onClick={() => setExerciseName(ex)}>{ex}</button>)}</div></details>
+      </section>
+    )
+  }
+
+  return (
+    <section className={`gym-guide-section${isFull ? ' gg-focus-full' : ''}`} aria-label="Gym Guide">
+      <div className="gym-guide-header">
+        <div>
+          <span className="gym-guide-kicker">
+            <HeartPulse size={14} /> GYM GUIDE
+          </span>
+          <h2 className="gym-guide-title">Gym Guide</h2>
+        </div>
+      </div>
+
+      {!isFull && (<label className="gym-guide-search" aria-label="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส">
+        <Search size={16} />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส..."
+        />
+        {query && (
+          <button type="button" className="gym-guide-clear" onClick={() => setQuery('')} aria-label="ล้างคำค้นหา">
+            <X size={14} />
+          </button>
+        )}
+      </label>)}
 
       {!isFull && (
       <div className="gg-carousel">
@@ -497,192 +600,45 @@ export default function Guide({
       )}
 
       {isFull && (
-        <>
-          <div className="gg-chips" role="group" aria-label="กรองตามกลุ่มกล้ามเนื้อ">
-            <button type="button" className={muscleFilter === 'all' ? 'is-active' : ''} aria-pressed={muscleFilter === 'all'} onClick={() => setMuscleFilter('all')}>
-              ทั้งหมด
-            </button>
-            {categories
-              .filter((cat) => cat.group === 'muscle')
-              .map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={muscleFilter === cat.id ? 'is-active' : ''}
-                  aria-pressed={muscleFilter === cat.id}
-                  onClick={() => setMuscleFilter(cat.id)}
-                >
-                  {cat.label}
-                </button>
-              ))}
-          </div>
-
-          <div className="gg-picker-head">
-            <h3>เลือกท่าฝึก</h3>
-            <span>{pickerItems.length} ท่า</span>
-          </div>
-          <div className="gg-picker-grid" role="list">
-            {pickerItems.map(({ cat, sec }) => {
-              const key = `${cat.id}/${sec.id}`
-              const isActive = selectedKey === key
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="listitem"
-                  className={`gg-picker-card${isActive ? ' is-active' : ''}`}
-                  aria-pressed={isActive}
-                  onClick={() => selectSection(cat.id, sec.id)}
-                >
-                  <span className="gg-picker-name">{sec.label}</span>
-                  <span className="gg-picker-tag">{cat.label}</span>
-                </button>
-              )
-            })}
-          </div>
-          {!pickerItems.length && <p className="gg-empty">ไม่พบท่าที่ตรงกับคำค้น</p>}
-
-          {activityCategories.length > 0 && (
-            <div className="gym-guide-group">
-              <h3 className="gym-guide-group-title">กิจกรรม &amp; คลาส</h3>
-              <div className="gym-guide-pills" role="list">
-                {activityCategories.map((cat) => {
-                  const IconComponent = cat.icon
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="listitem"
-                      className="gym-guide-pill"
-                      onClick={() => selectSection(cat.id, cat.sections[0].id)}
-                    >
-                      <IconComponent size={16} strokeWidth={1.75} aria-hidden="true" />
-                      <span>{cat.label}</span>
-                    </button>
-                  )
-                })}
+        <div className={`gg-focus-layout${selected ? ' has-selection' : ''}`}>
+          <aside className="gg-focus-sidebar" aria-label="เลือกกลุ่มและท่าฝึก">
+            {renderPicker()}
+          </aside>
+          <div className="gg-focus-main">
+            {selected ? renderDetail() : (
+              <div className="gg-focus-empty">
+                <Dumbbell size={36} aria-hidden="true" />
+                <h3>เลือกกลุ่มกล้ามเนื้อ</h3>
+                <p>เลือกกลุ่มเพื่อดูท่าฝึกและภาพประกอบ</p>
               </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {selected && (
-        <div className="gg-detail" role="region" aria-label={selected.sec.label}>
-          <div className="gg-detail-head">
-            <div>
-              <span className="gg-detail-cat">{selected.cat.label}</span>
-              <h3>{selected.sec.label}</h3>
-            </div>
-            <div className="gg-detail-actions">
-              <div className="anatomy-view-toggle" role="group" aria-label="มุมมองด้านหน้าและด้านหลัง">
-                <button type="button" className={viewMode === 'front' ? 'is-active' : ''} onClick={() => setViewMode('front')}>
-                  ด้านหน้า
-                </button>
-                <button type="button" className={viewMode === 'back' ? 'is-active' : ''} onClick={() => setViewMode('back')}>
-                  ด้านหลัง
-                </button>
-              </div>
-              <button type="button" className="gg-close" onClick={() => setSelectedKey(null)} aria-label="ปิดรายละเอียด">
-                <X size={16} />
-              </button>
-            </div>
-          </div>
-
-          {selected.cat.sections.length > 1 && (
-            <div className="gg-subtabs" role="group" aria-label="เลือกส่วนของกลุ่ม">
-              {selected.cat.sections.map((sec) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  className={sec.id === selected.sec.id ? 'is-active' : ''}
-                  aria-pressed={sec.id === selected.sec.id}
-                  onClick={() => selectSection(selected.cat.id, sec.id)}
-                >
-                  {sec.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {(() => {
-            const images = activeEx ? getExerciseImages(activeEx) : null
-            const mappedEx = selected.sec.exercises.filter((e) => getExerciseImages(e) !== null)
-            return (
-              <>
-                {mappedEx.length > 0 && (
-                  <div className="gg-ex-picker">
-                    <div className="gg-ex-current" aria-live="polite">
-                      <span className="gg-photo-label">กำลังดู</span>
-                      <strong>{activeEx?.split(' — ')[0]}</strong>
-                    </div>
-                    <div className="gg-ex-list" role="group" aria-label="เลือกท่าที่ต้องการดูภาพ">
-                      {mappedEx.map((ex) => (
-                        <button
-                          key={ex}
-                          type="button"
-                          className={`gg-ex-btn${ex === activeEx ? ' is-active' : ''}`}
-                          aria-pressed={ex === activeEx}
-                          onClick={() => setExerciseName(ex)}
-                        >
-                          {ex}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className="gg-photo-panel">
-                  {images ? (
-                    (['start', 'finish'] as const).map((step) => {
-                      const label = step === 'start' ? images.startLabel : images.finishLabel
-                      return (
-                        <div className="gg-photo-slot" key={`${activeEx}-${step}`}>
-                          <span className="gg-photo-label">{step === 'start' ? 'ท่าเริ่มต้น' : 'ท่าสุดท้าย'}</span>
-                          <LoadableImage className="gg-photo-img" src={images[step]} alt={`${activeEx} ${label}`} />
-                          <span className="gg-photo-step">{label}</span>
-                        </div>
-                      )
-                    })
-                  ) : (
-                    (['ท่าเริ่มต้น', 'ท่าสุดท้าย'] as const).map((label) => (
-                      <div className="gg-photo-slot" key={label}>
-                        <span className="gg-photo-label">{label}</span>
-                        <div className="gg-photo-empty">ยังไม่มีรูปท่านี้</div>
-                      </div>
-                    ))
-                  )}
-                </div>
-                {images && (
-                  <p className="gg-photo-note">ภาพประกอบเบื้องต้น ยังไม่ผ่านการตรวจจากเทรนเนอร์ ใช้ดูท่าโดยประมาณเท่านั้น</p>
-                )}
-              </>
-            )
-          })()}
-
-          <p className="gg-anatomy-note">ภาพประกอบทั่วไปเพื่อช่วยดูตำแหน่งกล้ามเนื้อ ไม่ใช่แผนผังกายวิภาคที่ได้รับการรับรอง</p>
-          <div className="anatomy-layout">
-            <AnatomyDiagram label={selected.sec.label} viewMode={viewMode} zone={selected.sec.zone} />
-            <div className="anatomy-content">
-              <section className="anatomy-box">
-                <h4>ท่าแนะนำ</h4>
-                <ul>
-                  {selected.sec.exercises.map((ex) => (
-                    <li key={ex}>{ex}</li>
-                  ))}
-                </ul>
-              </section>
-              <section className="anatomy-box">
-                <h4>จุดสำคัญ</h4>
-                <ul>
-                  {selected.sec.tips.map((tip) => (
-                    <li key={tip}>{tip}</li>
-                  ))}
-                </ul>
-              </section>
-            </div>
+            )}
           </div>
         </div>
       )}
+
+      {isFull && (
+        <dialog className="gg-focus-dialog" ref={pickerRef} aria-labelledby="gg-picker-title" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+          <div className="gg-dialog-body">
+            <div className="gg-dialog-handle" aria-hidden="true" />
+            <div className="gg-dialog-header">
+              <h3 id="gg-picker-title">เลือกท่าฝึก</h3>
+              <button type="button" className="gg-focus-icon" aria-label="ปิดแผงเลือกท่า" onClick={() => pickerRef.current?.close()}><X size={19} /></button>
+            </div>
+            {renderPicker()}
+          </div>
+        </dialog>
+      )}
+
+      <dialog className="gg-focus-preview" ref={previewRef} aria-label="ภาพท่าฝึกขนาดใหญ่" onClose={() => setPreview(null)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+        {preview && (
+          <div className="gg-preview-body">
+            <div className="gg-dialog-header"><h3>{preview.alt}</h3><button type="button" className="gg-focus-icon" aria-label="ปิดภาพ" onClick={() => previewRef.current?.close()}><X size={22} /></button></div>
+            <img src={preview.src} alt={preview.alt} />
+            <p>ภาพประกอบเบื้องต้น ยังไม่ผ่านการตรวจจากเทรนเนอร์</p>
+          </div>
+        )}
+      </dialog>
+      {!isFull && selected && renderDetail()}
     </section>
   )
 }
