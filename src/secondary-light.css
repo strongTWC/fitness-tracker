@@ -1,0 +1,150 @@
+/* Secondary screens (Activity, Profile, Gym Guide) use the same light theme as Home.
+   Scoped to .fit-app[data-theme="light"], so Home keeps home-light.css and nothing else changes.
+   Palette mirrors home-light.css: bg #F2F2EF, cards #FFFFFF, text #111111, muted #6E6E75,
+   accent #4D7C0F. Lime and dark surfaces from the older dark screens are overridden here. */
+
+:root:has(.fit-app[data-theme="light"]) {
+  color-scheme: light;
+  background: #F2F2EF;
+}
+:root:has(.fit-app[data-theme="light"]) body,
+:root:has(.fit-app[data-theme="light"]) #root {
+  background: #F2F2EF;
+}
+.fit-app[data-theme="light"] {
+  background: #F2F2EF;
+  color: #111111;
+}
+
+/* Page titles and body copy */
+.fit-app[data-theme="light"] .fit-secondary-view h1,
+.fit-app[data-theme="light"] .fit-profile-view>header h1,
+.fit-app[data-theme="light"] .fit-guide-screen h1 {
+  color: #111111;
+}
+.fit-app[data-theme="light"] .fit-secondary-view>p,
+.fit-app[data-theme="light"] .fit-profile-view>header p,
+.fit-app[data-theme="light"] .fit-profile-card>p,
+.fit-app[data-theme="light"] .fit-empty-history {
+  color: #6E6E75;
+}
+
+/* Cards and panels */
+.fit-app[data-theme="light"] .fit-profile-card,
+.fit-app[data-theme="light"] .fit-profile-stats article,
+.fit-app[data-theme="light"] .fit-activity-rankings,
+.fit-app[data-theme="light"] .fit-history-section,
+.fit-app[data-theme="light"] .fit-history-row,
+.fit-app[data-theme="light"] .fit-backup-panel {
+  background: #FFFFFF;
+  border-color: #E3E3DE;
+  color: #111111;
+}
+.fit-app[data-theme="light"] .fit-full-rank {
+  background: #F7F7F5;
+  border-color: #E3E3DE;
+}
+.fit-app[data-theme="light"] .fit-profile-stats small,
+.fit-app[data-theme="light"] .fit-full-rank>div small,
+.fit-app[data-theme="light"] .fit-history-row small {
+  color: #6E6E75;
+}
+.fit-app[data-theme="light"] .fit-profile-stats b,
+.fit-app[data-theme="light"] .fit-full-rank>div b,
+.fit-app[data-theme="light"] .fit-history-row b {
+  color: #111111;
+}
+
+/* Accent: lime text and icons become the green used on Home */
+.fit-app[data-theme="light"] .fit-profile-stats svg,
+.fit-app[data-theme="light"] .fit-full-rank>span:first-child,
+.fit-app[data-theme="light"] .fit-full-rank>strong,
+.fit-app[data-theme="light"] .fit-history-row strong {
+  color: #4D7C0F;
+}
+.fit-app[data-theme="light"] .fit-profile-photo {
+  border-color: #4D7C0F;
+}
+.fit-app[data-theme="light"] .fit-edit-photo {
+  border-color: #4D7C0F;
+  background: #F1F8E1;
+  color: #3F6A0C;
+}
+
+/* Buttons on this theme: white text on the Home green, which passes contrast on #4D7C0F */
+.fit-app[data-theme="light"] .fit-backup-button {
+  background: #4D7C0F;
+  color: #FFFFFF;
+  border-color: #4D7C0F;
+}
+.fit-app[data-theme="light"] .fit-backup-button:focus-visible,
+.fit-app[data-theme="light"] button:focus-visible {
+  outline-color: #4D7C0F;
+}
+
+/* Theme toggle on the Profile screen. Dark (black + green) is the default. */
+.fit-theme-toggle {
+  display: block;
+  margin: 0 auto 14px;
+  padding: 9px 14px;
+  border: 1px solid #4D7C0F;
+  border-radius: 8px;
+  background: #141816;
+  color: #a3e635;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fit-app[data-theme="light"] .fit-theme-toggle {
+  background: #FFFFFF;
+  color: #3F6A0C;
+}
+
+/* Gym Guide cards and pickers in light mode (same palette as the rest of the light theme). */
+.fit-app[data-theme="light"] .gg-picker-card,
+.fit-app[data-theme="light"] .gg-tile,
+.fit-app[data-theme="light"] .gym-guide-card,
+.fit-app[data-theme="light"] .gym-guide-group,
+.fit-app[data-theme="light"] .gg-detail,
+.fit-app[data-theme="light"] .gg-photo-panel,
+.fit-app[data-theme="light"] .gg-photo-slot,
+.fit-app[data-theme="light"] .gg-empty {
+  background: #FFFFFF;
+  border-color: #E3E3DE;
+  color: #111111;
+}
+.fit-app[data-theme="light"] .gg-picker-card.is-active,
+.fit-app[data-theme="light"] .gg-tile.is-active,
+.fit-app[data-theme="light"] .gym-guide-card.is-active {
+  border-color: #4D7C0F;
+  background: #F1F8E1;
+}
+.fit-app[data-theme="light"] .gg-picker-name,
+.fit-app[data-theme="light"] .gym-guide-card-label,
+.fit-app[data-theme="light"] .gym-guide-title,
+.fit-app[data-theme="light"] .gym-guide-group-title,
+.fit-app[data-theme="light"] .gg-detail-head {
+  color: #111111;
+}
+.fit-app[data-theme="light"] .gg-picker-tag,
+.fit-app[data-theme="light"] .gg-photo-label,
+.fit-app[data-theme="light"] .gym-guide-kicker,
+.fit-app[data-theme="light"] .gym-guide-header p,
+.fit-app[data-theme="light"] .gg-empty {
+  color: #6E6E75;
+}
+.fit-app[data-theme="light"] .gym-guide-pill,
+.fit-app[data-theme="light"] .gym-guide-search,
+.fit-app[data-theme="light"] .gg-chips button,
+.fit-app[data-theme="light"] .gg-subtabs button {
+  background: #FFFFFF;
+  border-color: #E3E3DE;
+  color: #111111;
+}
+.fit-app[data-theme="light"] .gym-guide-pill.is-active,
+.fit-app[data-theme="light"] .gg-chips button.is-active,
+.fit-app[data-theme="light"] .gg-subtabs button.is-active {
+  background: #4D7C0F;
+  border-color: #4D7C0F;
+  color: #FFFFFF;
+}

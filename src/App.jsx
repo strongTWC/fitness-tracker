@@ -24,6 +24,8 @@ import { downloadLocalBackup } from './lib/localBackup'
 import AccountPanel from './components/AccountPanel'
 import './home-light.css'
 import './tab-bar-host.css'
+import './press-feedback.css'
+import './secondary-light.css'
 
 const FEEDBACK_KEY = 'fitcheck-feedback-v1'
 const SUGGESTIONS_KEY = 'fitcheck-gym-suggestions-v1'
@@ -122,6 +124,8 @@ function MyAvatar({ className = 'fit-avatar' }) {
 
 function App() {
   const [view, setView] = useState('home')
+  const [theme, setTheme] = useState(() => (typeof localStorage !== 'undefined' && localStorage.getItem('fitcheck-theme') === 'light' ? 'light' : 'dark'))
+  useEffect(() => { try { localStorage.setItem('fitcheck-theme', theme) } catch { /* storage unavailable */ } }, [theme])
   const { user, ready, displayName, avatarUrl } = useProfile()
   // เช็คอินอ่านจาก server (RLS: เห็นเฉพาะของตัวเอง) ไม่เก็บใน localStorage อีกต่อไป
   const checkinsRemote = useRemote(fetchMyCheckins, Boolean(user), user?.id ?? '')
@@ -345,7 +349,7 @@ function App() {
     : footerModal === 'suggestion' ? 'แจ้งเพิ่มสาขายิม' : 'กติกา & การคิดคะแนน'
 
   return (
-    <div className={`fit-app ${view === 'home' ? 'is-home-light' : ''}`}>
+    <div className={`fit-app ${view === 'home' && theme === 'light' ? 'is-home-light' : ''}`} data-theme={theme}>
       <aside className="fit-sidebar">
         <a className="fit-brand" href="#home" onClick={(event) => { event.preventDefault(); setView('home') }}>
           <img className="fit-brand-logo" src={fitcheckLogo} alt="FitCheck" />
@@ -586,6 +590,7 @@ function App() {
           <section className="fit-secondary-view">
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>
             <h1>โปรไฟล์ของฉัน</h1>
+            <button type="button" className="fit-theme-toggle" aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'สลับเป็นโหมดมืด (ดำ-เขียว)' : 'สลับเป็นโหมดสว่าง (ขาว-ครีม)'}</button>
             <article className="fit-profile-card"><MyAvatar className="fit-profile-photo" /><div><h2>{displayName || 'Tanawat'}</h2><p>{checkins.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
             <AccountPanel />
             <section className="fit-backup-panel" aria-labelledby="backup-title">
@@ -597,7 +602,7 @@ function App() {
         )}
       </main>
 
-      <div className="fit-tabbar-host" data-theme="dark">
+      <div className="fit-tabbar-host" data-theme={theme}>
         <TabBar label="เมนูด้านล่าง" tabs={mobileTabs} value={view} onChange={setView} />
       </div>
 
