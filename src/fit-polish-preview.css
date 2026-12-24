@@ -156,3 +156,41 @@ html:has(.fit-app[data-theme="light"]),html:has(.fit-app[data-theme="light"]) bo
     radial-gradient(ellipse 58% 52% at 86% 47%,rgba(14,36,95,.40),rgba(9,18,52,.30) 44%,transparent 84%),
     linear-gradient(155deg,#06100f 0%,#071628 43%,#04070e 90%);
 }
+
+/* Frosted matte glass: reveal the approved Emerald Midnight wash through the cards,
+   without glossy highlights, heavy shadows, or animating the backdrop. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root .fit-app[data-theme="dark"] {
+    --polish-surface:rgba(12,23,30,.45);
+    --polish-surface-2:rgba(14,34,34,.67);
+    --polish-line:rgba(180,224,207,.26);
+  }
+  :root .fit-app[data-theme="light"] {
+    --polish-surface:rgba(255,255,255,.54);
+    --polish-surface-2:rgba(235,242,232,.68);
+    --polish-line:rgba(95,130,106,.28);
+  }
+  :root .fit-app :is(.hv-activity,.mgp-card,.hv-list,.fit-challenge-card,.fit-gym-panel,.hv-guide,.fit-profile-card,.fit-account-panel,.fit-backup-panel,.gg-picker-card,.fit-history-row) {
+    -webkit-backdrop-filter:blur(15px) saturate(115%);
+    backdrop-filter:blur(15px) saturate(115%);
+  }
+  :root .fit-app[data-theme="dark"] .fit-polish-profile .fit-glass-toggle {
+    background:rgba(15,40,36,.48);
+    border-color:var(--polish-line);
+    -webkit-backdrop-filter:blur(15px) saturate(115%);
+    backdrop-filter:blur(15px) saturate(115%);
+  }
+  :root .fit-app[data-theme="light"] .fit-polish-profile .fit-glass-toggle {
+    background:rgba(255,255,255,.54);
+    border-color:var(--polish-line);
+  }
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root .fit-app[data-theme="dark"] {
+    --polish-surface:rgba(12,28,32,.34);
+    --polish-line:rgba(185,227,214,.31);
+  }
+  :root .fit-app[data-theme="dark"] :is(.hv-activity,.mgp-card,.hv-list,.fit-challenge-card,.fit-gym-panel,.hv-guide,.fit-profile-card,.fit-account-panel,.fit-backup-panel,.gg-picker-card,.fit-history-row) {
+    background-image:linear-gradient(145deg,rgba(188,238,219,.10),rgba(118,140,182,.035));
+  }
+}

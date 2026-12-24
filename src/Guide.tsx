@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { getExerciseImages } from './lib/exerciseImages'
 import {
   Activity,
@@ -32,6 +32,8 @@ import cardioImg from './assets/guide/cardio.png'
 import yogaImg from './assets/guide/yoga.png'
 
 // Home shows all 8 groups in this order (muscle groups + Cardio + Class/Yoga).
+const GuideGlassSearch = lazy(() => import('./components/GuideGlassSearch'))
+
 const HOME_ORDER = ['chest', 'shoulders', 'back', 'arms', 'legs', 'abs', 'cardio', 'class']
 
 function LoadableImage({ src, alt, className }: { src: string; alt: string; className: string }) {
@@ -323,6 +325,7 @@ export default function Guide({
   const [activeTile, setActiveTile] = useState(0)
 
   const q = query.trim().toLowerCase()
+  const suggestions = [...new Set([...categories.map(cat => cat.label), ...categories.flatMap(cat => cat.sections.flatMap(sec => [sec.label, ...sec.exercises.map(ex => ex.split(' — ')[0])]))])]
 
   const matchesQuery = (cat: GuideCategory, sec: GuideSection) =>
     !q ||
@@ -394,23 +397,16 @@ export default function Guide({
     setActiveTile(Math.round((el.scrollLeft / max) * (homeCategories.length - 1)))
   }
 
+  function renderSearch() {
+    return <Suspense fallback={<label className="gym-guide-search"><Search size={16} /><input type="search" aria-label="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส" placeholder="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส..." value={query} onChange={e => setQuery(e.target.value)} />{query && <button type="button" className="gym-guide-clear" aria-label="ล้างคำค้นหา" onClick={() => setQuery('')}><X size={14} /></button>}</label>}>
+      <GuideGlassSearch query={query} onChange={setQuery} suggestions={suggestions} />
+    </Suspense>
+  }
+
   function renderPicker() {
     return (
       <div className="gg-focus-picker">
-        <label className="gym-guide-search" aria-label="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส">
-        <Search size={16} />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส..."
-        />
-        {query && (
-          <button type="button" className="gym-guide-clear" onClick={() => setQuery('')} aria-label="ล้างคำค้นหา">
-            <X size={14} />
-          </button>
-        )}
-      </label>
+        {renderSearch()}
           <div className="gg-chips" role="group" aria-label="กรองตามกลุ่มกล้ามเนื้อ">
             <button type="button" className={muscleFilter === 'all' ? 'is-active' : ''} aria-pressed={muscleFilter === 'all'} onClick={() => setMuscleFilter('all')}>
               ทั้งหมด
@@ -552,20 +548,7 @@ export default function Guide({
         </div>
       </div>
 
-      {!isFull && (<label className="gym-guide-search" aria-label="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส">
-        <Search size={16} />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="ค้นหากล้ามเนื้อ ท่าฝึก หรือคลาส..."
-        />
-        {query && (
-          <button type="button" className="gym-guide-clear" onClick={() => setQuery('')} aria-label="ล้างคำค้นหา">
-            <X size={14} />
-          </button>
-        )}
-      </label>)}
+      {!isFull && renderSearch()}
 
       {!isFull && (
       <div className="gg-carousel">
