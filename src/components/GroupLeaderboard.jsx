@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Copy, KeyRound, Loader2, LogIn, Plus, RefreshCw, Users } from 'lucide-react'
 import TopThreeChallenge from './TopThreeChallenge'
+import { useProfile } from '../lib/ProfileProvider.jsx'
+import { leaderboardPlayers } from '../lib/leaderboardPlayers.js'
 import {
   createGroup, fetchMyGroups, formatInviteCode, getGroupLeaderboard,
   joinGroupByCode, rotateGroupInvite, supabaseConfigured,
@@ -114,6 +116,7 @@ function JoinGroupForm({ onJoined }) {
 // กระดานผู้นำของกลุ่ม: เลือกกลุ่ม ดูอันดับ สร้าง/เข้าร่วมกลุ่ม และหมุนรหัสเชิญ (เจ้าของกลุ่ม)
 // อัปเดตอัตโนมัติทุก 45 วินาทีเมื่อแท็บมองเห็นอยู่ และทันทีที่ refreshToken เปลี่ยน (หลังเช็คอิน)
 export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn }) {
+  const { user: profileUser, profile, avatarUrl } = useProfile()
   const signedIn = Boolean(user)
   const groupsRemote = useRemote(fetchMyGroups, signedIn, user?.id ?? '')
   const groups = groupsRemote.data ?? []
@@ -224,12 +227,9 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
     )
   }
 
-  const players = (boardRemote.data ?? []).map((row) => ({
-    id: row.user_id,
-    name: row.display_name,
-    pts: Number(row.points) || 0,
-    isMe: row.user_id === user.id,
-  }))
+  // The RPC returns names and points only. Attach the current user's already-authorized
+  // profile photo by exact user ID. The path guard prevents stale photos on account switch.
+  const players = leaderboardPlayers(boardRemote.data ?? [], user.id, profileUser?.id, profile?.avatar_path, avatarUrl)
   const everyoneZero = players.length > 0 && players.every((player) => player.pts === 0)
 
   return (
