@@ -10,6 +10,7 @@ import './guide-carousel.css'
 import './guide-polish.css'
 import './guide-carousel.js'
 import './guide-detail.css'
+import './card-depth.css'
 import './guide-detail.js'
 
 createRoot(document.getElementById('root')).render(
