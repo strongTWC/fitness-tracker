@@ -125,6 +125,11 @@ function MyAvatar({ className = 'fit-avatar' }) {
 
 function App() {
   const [view, setView] = useState('home')
+  const [guideTarget, setGuideTarget] = useState(null)
+  // Clear the Home->Gym Guide target when leaving Gym Guide, so the Gym Guide tab opens normally.
+  useEffect(() => {
+    if (view !== 'guide') setGuideTarget(null)
+  }, [view])
   const [theme, setTheme] = useState(() => (typeof localStorage !== 'undefined' && localStorage.getItem('fitcheck-theme') === 'light' ? 'light' : 'dark'))
   useEffect(() => { try { localStorage.setItem('fitcheck-theme', theme) } catch { /* storage unavailable */ } }, [theme])
   const { user, ready, displayName, avatarUrl } = useProfile()
@@ -550,7 +555,14 @@ function App() {
             </div>
 
             <div className="hv-guide">
-              <Guide variant="home" />
+              <Guide
+                variant="home"
+                onOpenCategory={(catId) => {
+                  setGuideTarget(catId)
+                  setView('guide')
+                  window.scrollTo({ top: 0 })
+                }}
+              />
             </div>
 
             <footer className="fit-footer" aria-label="ข้อมูลเพิ่มเติม">
@@ -583,7 +595,7 @@ function App() {
           </section>
         )}
 
-        {view === 'guide' && <section className="fit-guide-screen"><Guide variant="full" /></section>}
+        {view === 'guide' && <section className="fit-guide-screen"><Guide variant="full" initialCategory={guideTarget} /></section>}
         {view === 'profile' && (
           <section className="fit-secondary-view">
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>

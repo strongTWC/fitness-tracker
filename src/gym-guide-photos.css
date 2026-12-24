@@ -45,3 +45,29 @@
 .fit-app[data-theme="light"] .gg-photo-step { color: #4D7C0F; }
 .fit-app[data-theme="light"] .gg-ex-btn { color: #111111; }
 .fit-app[data-theme="light"] .gg-ex-btn.is-active { color: #14210A; background: #EEF8DC; border-color: #4D7C0F; }
+
+/* Image loading frame: skeleton while loading, message on error. */
+.gg-img-frame { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 10px; background: #0b0d0b; overflow: hidden; }
+.gg-img-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.gg-img-skeleton {
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, #101411 30%, #1d241f 50%, #101411 70%);
+  background-size: 200% 100%;
+  animation: gg-shimmer 1.2s ease-in-out infinite;
+}
+.gg-img-error { position: absolute; inset: 0; display: grid; place-items: center; color: #8f998b; font-size: 12px; text-align: center; padding: 8px; }
+@keyframes gg-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .gg-img-skeleton { animation: none; } }
+.fit-app[data-theme="light"] .gg-img-frame { background: #E9ECE6; }
+.fit-app[data-theme="light"] .gg-img-skeleton { background: linear-gradient(100deg, #E9ECE6 30%, #F5F7F2 50%, #E9ECE6 70%); background-size: 200% 100%; }
+.fit-app[data-theme="light"] .gg-img-error { color: #6E6E75; }
+
+/* Exercise picker above the START / FINISH pair. */
+.gg-ex-picker { display: grid; gap: 8px; margin-bottom: 10px; }
+.gg-ex-current { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.gg-ex-current strong { font-size: 15px; color: #eff3ea; overflow-wrap: anywhere; }
+.gg-ex-picker .gg-ex-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.gg-ex-picker .gg-ex-btn { width: auto; }
+.fit-app[data-theme="light"] .gg-ex-current strong { color: #111111; }
+.gg-anatomy-note { margin: 0 0 10px; font-size: 12px; line-height: 1.5; color: #8f998b; }
+.fit-app[data-theme="light"] .gg-anatomy-note { color: #6E6E75; }
