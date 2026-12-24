@@ -12,6 +12,7 @@ import './guide-carousel.js'
 import './gym-guide-photos.css'
 import './guide-detail.css'
 import './card-depth.css'
+import './fit-polish-preview.css'
 import './guide-detail.js'
 
 createRoot(document.getElementById('root')).render(

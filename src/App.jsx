@@ -9,7 +9,7 @@ import { useProfile } from './lib/ProfileProvider.jsx'
 import { checkInAt, fetchMyCheckins } from './lib/fitcheckApi'
 import { bangkokDay, bangkokMonth, dayNumber } from './lib/time'
 import { useRemote } from './lib/useRemote'
-import MonthlyGymProgress, { currentMonthTarget } from './components/MonthlyGymProgress'
+import MonthlyGymProgress from './components/MonthlyGymProgress'
 import fitcheckLogo from './assets/fitcheck-logo.png'
 import Guide from './Guide'
 import './geolocation.css'
@@ -118,10 +118,10 @@ function greetingNow() {
 }
 
 function MyAvatar({ className = 'fit-avatar' }) {
-  const { avatarUrl } = useProfile()
+  const { avatarUrl, displayName, user } = useProfile()
   return avatarUrl
     ? <img src={avatarUrl} alt="" className={className} />
-    : <span className={`${className} fit-avatar-initial`}>T</span>
+    : <span className={`${className} fit-avatar-initial`}>{(displayName || (user ? "U" : "G")).charAt(0).toUpperCase()}</span>
 }
 
 function App() {
@@ -153,16 +153,12 @@ function App() {
   const [notice, setNotice] = useState('')
   const [footerModal, setFooterModal] = useState(null)
   const [formNotice, setFormNotice] = useState('')
-  const [, setTargetVersion] = useState(0) // re-render when the monthly target changes
 
   const selectedGym = gyms.find((gym) => gym.id === selectedGymId) || null
   const combo = getCombo(checkins)
   const thisMonth = bangkokMonth()
   const monthlyEntries = checkins.filter((entry) => bangkokMonth(entry.timestamp) === thisMonth)
   const monthlyPoints = monthlyEntries.reduce((sum, entry) => sum + entry.points + entry.bonusPoints, 0)
-  const monthDays = new Set(monthlyEntries.map((entry) => bangkokDay(entry.timestamp))).size
-  const monthTarget = currentMonthTarget()
-  const monthRingPct = monthTarget ? Math.min(100, (monthDays / monthTarget) * 100) : 0
 
   // ข้อความสถานะของรายการเช็คอิน: ยังไม่ล็อกอิน / กำลังโหลด / error / ว่าง
   const checkinsMessage = !ready ? 'กำลังตรวจสอบการเข้าสู่ระบบ…'
@@ -319,7 +315,7 @@ function App() {
         <nav className="fit-nav">{nav}</nav>
         <div className="fit-sidebar-bottom">
           <div className="fit-streak"><Flame size={17} /><span><b>คอมโบต่อเนื่อง</b><small>{combo} วัน</small></span></div>
-          <div className="fit-user"><MyAvatar /><b>{displayName || 'Tanawat'}</b></div>
+          <div className="fit-user"><MyAvatar /><b>{displayName || (user ? 'ผู้เล่น' : 'Guest')}</b></div>
         </div>
       </aside>
 
@@ -327,7 +323,7 @@ function App() {
         <header className="fit-topbar">
           <div><span className="fit-topbar-brand"><img className="fit-topbar-logo" src={fitcheckLogo} alt="FitCheck" /><span>FitCheck</span></span><i>/</i><b>{navItems.find((item) => item.id === view)?.label}</b></div>
           <button type="button" className="fit-topbar-profile" onClick={() => setView('profile')}>
-            <MyAvatar /> {displayName || 'Tanawat'}
+            <MyAvatar /> {displayName || (user ? 'ผู้เล่น' : 'Guest')}
           </button>
         </header>
 
@@ -338,59 +334,12 @@ function App() {
             </header>
 
             <div className="hv-greeting">
-              <h1>{greetingNow()}, {displayName || 'Tanawat'}</h1>
+              <h1>{greetingNow()}, {displayName || (user ? 'ผู้เล่น' : 'Guest')}</h1>
               <p>{new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             </div>
 
-            <section className="hv-activity" aria-label="สรุปเดือนนี้">
-              <div className="hv-ring-wrap">
-                <div className="hv-ring">
-                  <svg viewBox="0 0 120 120" aria-hidden="true">
-                    <circle className="hv-ring-track" cx="60" cy="60" r="50" />
-                    <circle className="hv-ring-fill" cx="60" cy="60" r="50" style={{ strokeDashoffset: 314.16 * (1 - monthRingPct / 100) }} />
-                  </svg>
-                  <div className="hv-ring-text"><b>{monthDays}</b><small>{monthTarget ? `/ ${monthTarget} วัน` : 'วัน'}</small></div>
-                </div>
-              </div>
-              <ul className="hv-stats">
-                <li><small>คะแนนเดือนนี้</small><b>{monthlyPoints}<em> PTS</em></b></li>
-                <li><small>เช็คอินเดือนนี้</small><b>{monthlyEntries.length}<em> ครั้ง</em></b></li>
-                <li><small>คอมโบ</small><b>{combo}<em> วัน</em></b></li>
-              </ul>
-            </section>
-
-            <MonthlyGymProgress checkins={checkins} onChange={() => setTargetVersion((version) => version + 1)} />
-
-            <section className="hv-section" aria-labelledby="hv-recent-title">
-              <div className="hv-section-head">
-                <h2 id="hv-recent-title">เช็คอินล่าสุด</h2>
-                <button type="button" onClick={() => setView('activity')}>ดูทั้งหมด</button>
-              </div>
-              <ul className="hv-list">
-                {checkins.slice(0, 3).map((entry) => (
-                  <li className="hv-row" key={entry.id}>
-                    <span className="hv-check" aria-hidden="true"><Check size={14} /></span>
-                    <span className="hv-row-body">
-                      <b>{entry.gymName}</b>
-                      <small>{new Date(entry.timestamp).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
-                    </span>
-                    <span className="hv-pts">+{entry.points + entry.bonusPoints}</span>
-                  </li>
-                ))}
-                {!checkins.length && checkinsStatusRow}
-              </ul>
-            </section>
-
-            <div className="fit-home-grid">
-              <section className="fit-challenge-card" aria-label="กระดานผู้นำประจำเดือน">
-                <header className="fit-card-heading">
-                  <div><div className="fit-eyebrow">MONTHLY GYM CHALLENGE</div><h2>Top 3 นักเข้ายิม</h2></div>
-                  <span>เช็คอิน +20 PTS</span>
-                </header>
-                <GroupLeaderboard user={user} ready={ready} refreshToken={leaderboardTick} onRequestSignIn={() => setView('profile')} />
-              </section>
-
-              <section className="fit-gym-panel" aria-labelledby="selected-gym-title">
+              <section className="fit-gym-panel" aria-labelledby="checkin-panel-title">
+                <div className="fit-polish-heading"><span className="fit-eyebrow">READY TO TRAIN</span><h2 id="checkin-panel-title">เช็คอินยิม</h2></div>
                 <div className="fit-gym-selected">
                   <div className="fit-gym-selected-copy">
                     <span className="fit-gym-icon"><Dumbbell size={18} /></span>
@@ -399,23 +348,10 @@ function App() {
                       <b title={selectedGym?.name || 'กรุณาเลือกสาขา'}>{selectedGym?.name || 'กรุณาเลือกสาขา'}</b>
                       <small>{selectedGym && position
                         ? formatDistance(distanceBetween(position.lat, position.lng, selectedGym.lat, selectedGym.lng))
-                        : 'เลือกยิมก่อนเช็คอิน'}</small>
+                        : selectedGym ? 'ตรวจตำแหน่งเมื่อยืนยัน' : 'เลือกยิมก่อนเช็คอิน'}</small>
                     </span>
                   </div>
-                  {user || !ready ? (
-                    <button
-                      type="button"
-                      className={`fit-primary-checkin ${selectedGym && user ? 'ready' : 'disabled'}`}
-                      onClick={() => selectedGym && openConfirm(selectedGym)}
-                      disabled={!selectedGym || !user}
-                    >
-                      <Check size={16} /> เช็คอิน <span>+20</span>
-                    </button>
-                  ) : (
-                    <button type="button" className="fit-primary-checkin ready" onClick={() => setView('profile')}>
-                      <UserRound size={16} /> เข้าสู่ระบบ
-                    </button>
-                  )}
+
                 </div>
 
                 <div className="fit-gym-combobox fit-gym-native-picker">
@@ -476,9 +412,66 @@ function App() {
                   )}
                   {options.length === 0 && <p className="fit-empty fit-gym-empty" role="status">ไม่พบสาขาที่ตรงกับคำค้น</p>}
                 </div>
+                <div className="fit-checkin-action">
+                  {user || !ready ? (
+                    <button
+                      type="button"
+                      className={`fit-primary-checkin ${selectedGym && user ? 'ready' : 'disabled'}`}
+                      onClick={() => selectedGym && openConfirm(selectedGym)}
+                      disabled={!selectedGym || !user}
+                    >
+                      <Check size={16} /> เช็คอิน <span>+20</span>
+                    </button>
+                  ) : (
+                    <button type="button" className="fit-primary-checkin ready" onClick={() => setView('profile')}>
+                      <UserRound size={16} /> เข้าสู่ระบบ
+                    </button>
+                  )}
+                </div>
                 {ready && !user && <p className="fit-notice" role="status">เข้าสู่ระบบเพื่อเช็คอินและเก็บคะแนนของคุณ</p>}
                 {notice && <p className="fit-notice" role="status">{notice}</p>}
               </section>
+
+            <section className="hv-activity" aria-label="สรุปเดือนนี้">
+              <ul className="hv-stats">
+                <li><small>คะแนนเดือนนี้</small><b>{monthlyPoints}<em> PTS</em></b></li>
+                <li><small>เช็คอินเดือนนี้</small><b>{monthlyEntries.length}<em> ครั้ง</em></b></li>
+                <li><small>คอมโบ</small><b>{combo}<em> วัน</em></b></li>
+              </ul>
+            </section>
+
+            <MonthlyGymProgress checkins={checkins} />
+
+            <section className="hv-section" aria-labelledby="hv-recent-title">
+              <div className="hv-section-head">
+                <h2 id="hv-recent-title">เช็คอินล่าสุด</h2>
+                <button type="button" onClick={() => setView('activity')}>ดูทั้งหมด</button>
+              </div>
+              <ul className="hv-list">
+                {checkins.slice(0, 3).map((entry) => (
+                  <li className="hv-row" key={entry.id}>
+                    <span className="hv-check" aria-hidden="true"><Check size={14} /></span>
+                    <span className="hv-row-body">
+                      <b>{entry.gymName}</b>
+                      <small>{new Date(entry.timestamp).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
+                    </span>
+                    <span className="hv-pts">+{entry.points + entry.bonusPoints}</span>
+                  </li>
+                ))}
+                {!checkins.length && checkinsStatusRow}
+              </ul>
+            </section>
+
+            <div className="fit-home-grid">
+              <section className="fit-challenge-card" aria-label="กระดานผู้นำประจำเดือน">
+                <header className="fit-card-heading">
+                  <div><div className="fit-eyebrow">MONTHLY GYM CHALLENGE</div><h2>Top 3 นักเข้ายิม</h2></div>
+                  <span>เช็คอิน +20 PTS</span>
+                </header>
+                <GroupLeaderboard user={user} ready={ready} refreshToken={leaderboardTick} onRequestSignIn={() => setView('profile')} />
+              </section>
+
+
             </div>
 
             <div className="hv-guide">
@@ -524,14 +517,15 @@ function App() {
 
         {view === 'guide' && <section className="fit-guide-screen"><Guide variant="full" initialCategory={guideTarget} /></section>}
         {view === 'profile' && (
-          <section className="fit-secondary-view">
+          <section className="fit-secondary-view fit-polish-profile">
             <div className="fit-eyebrow"><span /> YOUR PROFILE</div>
             <h1>โปรไฟล์ของฉัน</h1>
+            <article className="fit-profile-card"><MyAvatar className="fit-profile-photo" /><div><h2>{displayName || (user ? 'ผู้เล่น' : 'Guest')}</h2><p>{monthlyEntries.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
             <Suspense fallback={<button type="button" className="fit-theme-toggle" aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? 'สลับเป็นโหมดมืด (ดำ-เขียว)' : 'สลับเป็นโหมดสว่าง (ขาว-ครีม)'}</button>}>
               <ProfileGlassToggle checked={theme === 'dark'} onChange={(checked) => setTheme(checked ? 'dark' : 'light')} />
             </Suspense>
-            <article className="fit-profile-card"><MyAvatar className="fit-profile-photo" /><div><h2>{displayName || 'Tanawat'}</h2><p>{checkins.length} เช็คอิน · {monthlyPoints} PTS เดือนนี้</p></div></article>
-            <AccountPanel />
+
+            <AccountPanel compactIdentity />
             <section className="fit-backup-panel" aria-labelledby="backup-title">
               <h2 id="backup-title">สำรองข้อมูล</h2>
               <p>ประวัติเช็คอินและคะแนนใหม่เก็บในบัญชีออนไลน์ของคุณแล้ว ไฟล์นี้สำรองเฉพาะข้อมูลที่ยังอยู่ในเบราว์เซอร์เครื่องนี้ (ประวัติเช็คอินเดิม เป้าหมายรายเดือน ข้อความที่ส่งถึงผู้พัฒนา) ดาวน์โหลดเก็บไว้ก่อนเปลี่ยนเครื่องหรือล้างแคช</p>

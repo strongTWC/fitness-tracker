@@ -446,8 +446,13 @@ export default function Guide({
                   aria-pressed={isActive}
                   onClick={() => selectSection(cat.id, sec.id)}
                 >
-                  <span className="gg-picker-name">{sec.label}</span>
-                  <span className="gg-picker-tag">{cat.label}</span>
+                  <img className="gg-picker-thumb" src={groupImages[cat.id]} alt="" loading="lazy" decoding="async" />
+                  <span className="gg-picker-copy">
+                    <span className="gg-picker-name">{sec.label.split(' (')[0]}</span>
+                    <span className="gg-picker-en">{sec.label.includes(' (') ? sec.label.split(' (')[1].replace(/\)$/, '') : ''}</span>
+                    <span className="gg-picker-tag">{cat.label} · {sec.exercises.length} ท่าฝึก</span>
+                  </span>
+                  <ChevronRight className="gg-picker-chevron" size={16} aria-hidden="true" />
                 </button>
               )
             })}

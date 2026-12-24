@@ -13,7 +13,8 @@
   min-height: 100%;
   padding: 16px;
   border: 1px solid #29322c;
- .anatomy-modal .anatomy-content > section h4 {
+}
+.anatomy-modal .anatomy-content > section h4 {
   display: flex;
   align-items: center;
   gap: 8px;

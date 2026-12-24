@@ -1,0 +1,158 @@
+/* FitCheck Matte Glass — unified presentation-only tokens, no external assets. */
+.fit-app {
+  --polish-bg:#0c1412;
+  --polish-surface:rgba(30,45,40,.78);
+  --polish-surface-2:#192b24;
+  --polish-line:#3c5146;
+  --polish-text:#f1f6f2;
+  --polish-muted:#a9bcb1;
+  --polish-accent:#a3e635;
+  --polish-button:#a3e635;
+  --polish-on:#142108;
+  --polish-field:#11201a;
+  --polish-track:#354b3e;
+  --polish-warn:#e9cb87;
+  background:radial-gradient(ellipse at 85% 0%,#19382c 0%,transparent 46rem),var(--polish-bg);
+  color:var(--polish-text);
+}
+.fit-app[data-theme="light"] {
+  --polish-bg:#edf0e9;
+  --polish-surface:rgba(255,255,255,.82);
+  --polish-surface-2:#e6ede4;
+  --polish-line:#ccd8cf;
+  --polish-text:#172a20;
+  --polish-muted:#53665b;
+  --polish-accent:#326b1b;
+  --polish-button:#a3e635;
+  --polish-on:#142108;
+  --polish-field:#f6f8f3;
+  --polish-track:#d5e2d6;
+  --polish-warn:#88521a;
+  background:radial-gradient(ellipse at 85% 0%,#d8e9d8 0%,transparent 46rem),var(--polish-bg);
+  color:var(--polish-text);
+}
+html:has(.fit-app[data-theme="dark"]),html:has(.fit-app[data-theme="dark"]) body {background:#0c1412}
+html:has(.fit-app[data-theme="light"]),html:has(.fit-app[data-theme="light"]) body {background:#edf0e9}
+:root .fit-app .fit-topbar {display:flex!important;background:var(--polish-surface);border-color:var(--polish-line);color:var(--polish-text);backdrop-filter:blur(12px)}
+:root .fit-app .fit-topbar b,:root .fit-app .fit-topbar-profile {color:var(--polish-text)}
+:root .fit-app[data-theme="light"] .fit-topbar-logo,:root .fit-app[data-theme="light"] .fit-brand-logo {filter:brightness(0) saturate(100%)}
+:root .fit-app .hv {max-width:960px;display:flex;flex-direction:column;gap:16px;padding:20px 16px 110px}
+:root .fit-app .hv-top {display:none}
+:root .fit-app .hv-greeting h1 {margin:0;color:var(--polish-text);font-size:clamp(21px,4vw,30px);line-height:1.35;letter-spacing:-.025em}
+:root .fit-app .hv-greeting p {margin:4px 0 0;color:var(--polish-muted);font-size:13px}
+:root .fit-app :is(.hv-activity,.mgp-card,.hv-list,.fit-challenge-card,.fit-gym-panel,.hv-guide,.fit-profile-card,.fit-account-panel,.fit-backup-panel,.gg-picker-card,.fit-history-row) {
+  background:var(--polish-surface);border:1px solid var(--polish-line);border-radius:20px;box-shadow:none;color:var(--polish-text);min-width:0
+}
+:root .fit-app :is(.hv-activity,.hv .mgp-card,.fit-home-grid,.hv-section,.hv-guide,.fit-gym-panel) {margin:0}
+:root .fit-app .fit-gym-panel {padding:16px;border-color:var(--polish-line)}
+.fit-polish-heading {margin-bottom:12px}
+.fit-polish-heading h2 {font-size:21px;line-height:1.25;margin:4px 0 0}
+:root .fit-app .fit-eyebrow,:root .fit-app .mgp-eyebrow,:root .fit-app .gym-guide-kicker {color:var(--polish-muted)}
+:root .fit-app .fit-eyebrow>span {box-shadow:none}
+:root .fit-app .fit-gym-selected {padding:12px;gap:10px;border-radius:14px;background:var(--polish-surface-2);border:1px solid var(--polish-line)}
+:root .fit-app .fit-gym-selected-copy b,:root .fit-app .fit-card-heading h2,:root .fit-app .mgp-head h2,:root .fit-app .hv-section-head h2,:root .fit-app .gym-guide-title,:root .fit-app .hv-row-body b {color:var(--polish-text)}
+:root .fit-app .fit-gym-selected-copy small,:root .fit-app .hv-row-body small,:root .fit-app .hv-section-head button,:root .fit-app .fit-footer button {color:var(--polish-muted)}
+:root .fit-app :is(.fit-gym-icon,.hv-check-muted) {background:var(--polish-track);color:var(--polish-accent)}
+:root .fit-app .fit-primary-checkin.ready {background:var(--polish-button);color:var(--polish-on);box-shadow:none;border:1px solid transparent}
+:root .fit-app .fit-primary-checkin.disabled {background:var(--polish-track);color:var(--polish-muted);opacity:1}
+:root .fit-app :is(.fit-primary-checkin,.fit-native-gym-select,.fit-native-gym-filter,.fit-location,.mgp-edit,.gg-chips button,.gg-arrows button,.gg-focus-prev,.gg-focus-next,.fit-topbar-profile) {min-height:44px}
+:root .fit-app :is(.fit-native-gym-select,.fit-native-gym-filter,.fit-location,.fit-combobox-input,.fit-brand-filters button,.gym-guide-search,.mgp-edit,.mgp-chip,.mgp-presets button,.mgp-custom input,.mgp-custom button,.gl-btn,.gl-select,.gl-group-select,.gl-form input,.fit-account-button.secondary,.fit-backup-button) {
+  background:var(--polish-field);border:1px solid var(--polish-line);color:var(--polish-text);border-radius:12px;box-shadow:none
+}
+:root .fit-app :is(.fit-native-gym-select select,.gym-guide-search input,.fit-combobox-input input){color:var(--polish-text)}
+:root .fit-app input::placeholder {color:var(--polish-muted)}
+:root .fit-app .hv-activity {display:block;padding:16px}
+:root .fit-app .hv-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:root .fit-app .hv-stats li {padding:3px 0 3px 10px;border-inline-start:1px solid var(--polish-line)}
+:root .fit-app .hv-stats li:first-child{border:0;padding-left:0}
+:root .fit-app .hv-stats small,:root .fit-app .hv-stats em {color:var(--polish-muted);font-size:11px}
+:root .fit-app .hv-stats b {color:var(--polish-text);font-size:22px;line-height:1.4}
+:root .fit-app .hv .mgp-card {padding:16px}
+:root .fit-app .mgp-percent,:root .fit-app .mgp-count span {color:var(--polish-text)}
+:root .fit-app :is(.mgp-unit,.mgp-count small,.mgp-hint,.mgp-custom label) {color:var(--polish-muted)}
+:root .fit-app .mgp-track {height:12px;border:0;background:var(--polish-track)}
+:root .fit-app .mgp-fill {background:var(--polish-button);box-shadow:none}
+:root .fit-app .mgp-warn {color:var(--polish-warn)}
+:root .fit-app .mgp-presets button.active,:root .fit-app .mgp-custom button[type="submit"],:root .fit-app .fit-brand-filters button.active {background:var(--polish-button);color:var(--polish-on)}
+:root .fit-app .hv-row {border-color:var(--polish-line)}
+:root .fit-app .hv-pts,:root .fit-app .fit-card-heading>span {color:var(--polish-accent)}
+:root .fit-app .fit-home-grid {display:block}
+:root .fit-app .fit-challenge-card {padding:16px}
+:root .fit-app :is(.lb-slot-name,.lb-slot-pts,.lb-row-name,.gl-select,.gl-btn) {color:var(--polish-text)}
+:root .fit-app :is(.lb-base,.lb-avatar,.lb-initial,.lb-rank-badge,.gl-notice,.gl-manage,.gl-dropdown) {background:var(--polish-surface-2);border-color:var(--polish-line);color:var(--polish-text)}
+:root .fit-app :is(.lb-slot-1 .lb-slot-pts,.lb-crown,.gl-updated) {color:var(--polish-accent)}
+:root .fit-app :is(.lb-slot-pts small,.lb-row-gym,.lb-row-rank) {color:var(--polish-muted)}
+:root .fit-app .hv-guide {padding:16px}
+:root .fit-app .hv-guide .gg-tile {background:var(--polish-field);border:1px solid var(--polish-line);color:var(--polish-text);border-radius:16px}
+:root .fit-app .hv-guide .gg-carousel-head h3,:root .fit-app .gg-picker-head h3 {color:var(--polish-text)}
+:root .fit-app .gg-picker-head span {color:var(--polish-muted)}
+:root .fit-app .gg-chips button {background:var(--polish-field);color:var(--polish-text);border-color:var(--polish-line)}
+:root .fit-app .gg-chips button.is-active {background:var(--polish-button);color:var(--polish-on);border-color:transparent}
+:root .fit-app .gg-picker-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root .fit-app .gg-picker-card {display:flex;flex-direction:column;align-items:stretch;gap:9px;text-align:left;padding:9px;overflow:hidden;border-radius:16px}
+.gg-picker-thumb {display:block;width:100%;height:86px;object-fit:cover;object-position:center 38%;border-radius:10px;background:#111b16}
+.gg-picker-copy {display:grid;gap:3px;min-width:0;padding:1px 4px 5px}
+:root .fit-app .gg-picker-name {font-size:14px;line-height:1.4;color:var(--polish-text)}
+.gg-picker-en {color:var(--polish-muted);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+:root .fit-app .gg-picker-tag {background:none;padding:0;color:var(--polish-accent);font-size:11px}
+.gg-picker-chevron {position:absolute;right:12px;bottom:10px;color:var(--polish-muted)}
+:root .fit-app .gg-picker-card {position:relative}
+:root .fit-app .fit-polish-profile {background:transparent;border:0;max-width:680px;padding:20px 16px 110px;display:flex;flex-direction:column;gap:14px;margin:0 auto}
+:root .fit-app .fit-polish-profile h1 {margin:0;color:var(--polish-text);font-size:26px}
+:root .fit-app .fit-polish-profile .fit-profile-card {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;width:100%;max-width:none;margin:0;padding:18px;text-align:left;box-sizing:border-box}
+:root .fit-app .fit-profile-photo {width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--polish-accent)}
+:root .fit-app .fit-profile-card h2 {color:var(--polish-text);font-size:19px}
+:root .fit-app .fit-profile-card p {color:var(--polish-muted);font-size:13px}
+:root .fit-app .fit-account-panel,:root .fit-app .fit-backup-panel {margin:0;padding:16px}
+:root .fit-app .fit-account-panel p,:root .fit-app .fit-backup-panel p {color:var(--polish-muted);font-size:13px;line-height:1.65}
+:root .fit-app .fit-backup-button {min-height:44px;font-size:13px}
+:root .fit-app .fit-account-actions {gap:8px}
+:root .fit-app .fit-account-button {font-size:13px;min-height:44px}
+:root .fit-app .fit-history-list{max-height:none;overflow:visible}
+:root .fit-app button:focus-visible,:root .fit-app select:focus-visible,:root .fit-app input:focus-visible{outline:2px solid var(--polish-accent);outline-offset:2px}
+@media(min-width:768px){
+ :root .fit-app .fit-sidebar {display:flex!important;color:var(--polish-text);background:var(--polish-surface);border-color:var(--polish-line)}
+ :root .fit-app .fit-main {margin-left:220px!important}
+ :root .fit-app .fit-tabbar-host {display:none!important}
+ :root .fit-app .fit-nav-link {color:var(--polish-muted)}
+ :root .fit-app .fit-nav-link.active {background:var(--polish-surface-2);color:var(--polish-text)}
+ :root .fit-app .hv {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ :root .fit-app .hv-greeting,:root .fit-app .hv-activity,:root .fit-app .hv-guide,:root .fit-app .fit-footer {grid-column:1/-1}
+ :root .fit-app .gg-picker-grid {grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+}
+@media(max-width:360px){:root .fit-app .fit-gym-selected{flex-wrap:wrap}:root .fit-app .fit-primary-checkin{width:100%}}
+/* A quieter background, a full-width action, and the same visual language in both modes. */
+:root .fit-app {background:radial-gradient(ellipse 100% 27rem at 85% 0%,#19382c 0%,transparent 100%),var(--polish-bg)}
+:root .fit-app[data-theme="light"] {background:radial-gradient(ellipse 100% 26rem at 75% 0%,#d5e7d6 0%,transparent 100%),var(--polish-bg)}
+:root .fit-app .fit-gym-selected-copy b {max-width:none;overflow-wrap:anywhere;white-space:normal}
+.fit-checkin-action {display:flex;margin-top:12px}
+:root .fit-app .fit-checkin-action .fit-primary-checkin {width:100%;justify-content:center;min-height:48px;border-radius:13px}
+:root .fit-app .fit-notice {font-size:12px;color:var(--polish-muted);margin:8px 0 0;line-height:1.5}
+:root .fit-app:not(.is-home-light) .hv .mgp-card {background:var(--polish-surface);border-color:var(--polish-line)}
+:root .fit-app[data-theme="light"] .gg-chips button.is-active {background:var(--polish-button);color:var(--polish-on);border-color:transparent}
+:root .fit-app[data-theme="light"] .gg-picker-tag {background:none;color:var(--polish-accent)}
+:root .fit-app .fit-polish-profile .fit-glass-toggle {width:100%;box-sizing:border-box;margin:0;padding:12px 16px}
+:root .fit-app .fit-polish-profile .fit-glass-toggle > div {width:100%}
+:root .fit-app .fit-profile-photo.fit-avatar-initial {background:var(--polish-surface-2);color:var(--polish-accent);border-color:var(--polish-line)}
+
+/* Emerald Midnight: original CSS aurora inspired by the selected abstract palette.
+   Darker blue and a restrained emerald wash; no bitmap, texture or extra network request. */
+:root .fit-app[data-theme="dark"] {
+  position:relative;isolation:isolate;background:#04070e;
+  --polish-surface:rgba(12,23,30,.78);
+  --polish-surface-2:rgba(14,34,34,.94);
+  --polish-line:#354c4a;
+  --polish-field:#101e24;
+  --polish-track:#263c3e;
+  --polish-text:#f0f6f3;
+  --polish-muted:#adc2bb;
+}
+:root .fit-app[data-theme="dark"]::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(165deg,transparent 5%,rgba(2,7,12,.11) 36%,rgba(2,5,11,.50) 100%),
+    radial-gradient(ellipse 68% 55% at 3% 17%,rgba(9,140,111,.72),rgba(6,91,84,.4) 40%,transparent 82%),
+    radial-gradient(ellipse 60% 57% at 23% 39%,rgba(2,139,104,.54),rgba(4,65,65,.25) 53%,transparent 87%),
+    radial-gradient(ellipse 58% 52% at 86% 47%,rgba(14,36,95,.40),rgba(9,18,52,.30) 44%,transparent 84%),
+    linear-gradient(155deg,#06100f 0%,#071628 43%,#04070e 90%);
+}

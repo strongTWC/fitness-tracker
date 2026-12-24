@@ -6,7 +6,7 @@ import ProfileEditor from './ProfileEditor'
 import SignUp from './SignUp'
 import '../account-panel.css'
 
-export default function AccountPanel() {
+export default function AccountPanel({ compactIdentity = false }) {
   const { user, ready, profile, displayName, avatarUrl, updateProfile } = useProfile()
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
@@ -41,12 +41,12 @@ export default function AccountPanel() {
       )}
       {ready && user && (
         <>
-          <div className="fit-account-identity">
+          {compactIdentity ? <p className="fit-account-status">เข้าสู่ระบบแล้ว</p> : <div className="fit-account-identity">
             {avatarUrl
               ? <img src={avatarUrl} alt="" className="fit-account-avatar" />
               : <span className="fit-account-avatar fit-account-avatar-initial" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
             <p>เข้าสู่ระบบอยู่ในชื่อ <b>{name}</b></p>
-          </div>
+          </div>}
           <div className="fit-account-actions">
             <button type="button" className="fit-account-button secondary" onClick={() => setEditing((value) => !value)}>
               <Pencil size={16} /> {editing ? 'ปิดการแก้ไข' : 'แก้ไขโปรไฟล์'}
