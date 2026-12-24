@@ -29,7 +29,7 @@
 .gg-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 1px 4px}
 .gg-track::-webkit-scrollbar{display:none}
 .gg-tile{flex:0 0 min(42vw,160px);scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid #2c3430;border-radius:14px;background:#101411;color:#eff3ea;cursor:pointer;text-align:left}
-.gg-tile img{display:block;width:100%;aspect-ratio:1024/502;object-fit:cover;border-radius:10px;background:#0b0d0b;filter:brightness(.88)}
+.gg-tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#0b0d0b;filter:brightness(.88)}
 .gg-tile span{font-size:14px;font-weight:600}
 .gg-tile.is-active{border-color:#a3e635;box-shadow:0 0 0 1px #a3e63555}
 .gg-tile:focus-visible{outline:2px solid #c7f36b;outline-offset:2px}
@@ -45,7 +45,7 @@
 @media (max-width:520px){.gg-photo-panel{gap:6px;padding:8px}.gg-photo-empty{font-size:11px}}
 /* Home: larger muscle group cards and sub-tabs inside the detail panel. */
 .gg-tile{flex:0 0 min(72vw,260px);padding:10px;gap:10px}
-.gg-tile img{aspect-ratio:1024/502}
+.gg-tile img{aspect-ratio:1/1}
 .gg-tile span{font-size:16px}
 .gg-subtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
 .gg-subtabs button{flex:none;border:1px solid #343b35;border-radius:20px;background:#141816;color:#b8c0b7;padding:7px 12px;font-size:12px;white-space:nowrap;cursor:pointer}
