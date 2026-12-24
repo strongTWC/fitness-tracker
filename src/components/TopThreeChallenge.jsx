@@ -2,7 +2,8 @@ import React from 'react'
 import { Crown } from 'lucide-react'
 import '../leaderboard-podium.css'
 
-const isMePlayer = (player) => Boolean(player.isMe || player.id === 'tanawat' || player.name === 'Tanawat')
+// เทียบด้วย isMe เท่านั้น (ห้ามเทียบจากชื่อ: ผู้เล่นคนอื่นอาจตั้งชื่อซ้ำกับเราได้)
+const isMePlayer = (player) => Boolean(player.isMe)
 const displayName = (player) => {
   const name = player.name?.trim() || 'ผู้เล่น'
   return isMePlayer(player) ? `${name} (คุณ)` : name
@@ -15,7 +16,7 @@ function Avatar({ player, name, className }) {
     : <span aria-hidden="true" className={`${className} lb-initial`}>{name.charAt(0).toUpperCase()}</span>
 }
 
-export default function TopThreeChallenge({ players = [], onSimulateFriendCheckin }) {
+export default function TopThreeChallenge({ players = [] }) {
   const sortedPlayers = [...players].sort((a, b) => {
     const scoreDifference = pointsOf(b) - pointsOf(a)
     if (scoreDifference) return scoreDifference
@@ -59,7 +60,7 @@ export default function TopThreeChallenge({ players = [], onSimulateFriendChecki
             <Avatar player={player} name={name} className="lb-row-avatar" />
             <div className="lb-row-player">
               <p className="lb-row-name" title={name}>{name}</p>
-              <p className="lb-row-gym" title={`สาขา: ${player.gym || '-'}`}>สาขา: {player.gym || '-'}</p>
+              {player.gym && <p className="lb-row-gym" title={`สาขา: ${player.gym}`}>สาขา: {player.gym}</p>}
             </div>
             <span className="lb-row-pts">{pointsOf(player)}<small> PTS</small></span>
           </li>
@@ -67,7 +68,6 @@ export default function TopThreeChallenge({ players = [], onSimulateFriendChecki
       </ol>}
 
       {myPlayer && <div className="fit-rank-gap" role="status">{myIndex === 0 ? `คุณนำอันดับ #1 แล้ว (+${lead} PTS)` : `อันดับ #${myIndex + 1} — ขาดอีก ${gap} PTS เพื่อแซง ${ahead?.name || 'อันดับถัดไป'}`}</div>}
-      <button type="button" className="fit-simulate" onClick={onSimulateFriendCheckin}>จำลองเพื่อนเช็กอิน <span>+20 PTS</span></button>
     </section>
   )
 }
