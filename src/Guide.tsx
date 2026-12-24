@@ -27,6 +27,30 @@ import absImg from './assets/guide/abs.png'
 import cardioImg from './assets/guide/cardio.png'
 import yogaImg from './assets/guide/yoga.png'
 
+// Home shows all 8 groups in this order (muscle groups + Cardio + Class/Yoga).
+const HOME_ORDER = ['chest', 'shoulders', 'back', 'arms', 'legs', 'abs', 'cardio', 'class']
+
+function LoadableImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
+  return (
+    <div className={`gg-img-frame is-${status}`}>
+      {status !== 'error' && (
+        <img
+          className={className}
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setStatus('loaded')}
+          onError={() => setStatus('error')}
+        />
+      )}
+      {status === 'loading' && <span className="gg-img-skeleton" aria-hidden="true" />}
+      {status === 'error' && <div className="gg-img-error">ภาพโหลดไม่สำเร็จ</div>}
+    </div>
+  )
+}
+
 const groupImages: Record<string, string> = {
   chest: chestImg,
   shoulders: shouldersImg,
@@ -318,11 +342,23 @@ function AnatomyDiagram({
   )
 }
 
-export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' }) {
+export default function Guide({
+  variant = 'full',
+  initialCategory = null,
+  onOpenCategory,
+}: {
+  variant?: 'home' | 'full'
+  initialCategory?: string | null
+  onOpenCategory?: (catId: string) => void
+}) {
   const isFull = variant === 'full'
   const [query, setQuery] = useState('')
   const [muscleFilter, setMuscleFilter] = useState<string>('all')
-  const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const [selectedKey, setSelectedKey] = useState<string | null>(() => {
+    if (!isFull || !initialCategory) return null
+    const cat = categories.find((c) => c.id === initialCategory)
+    return cat ? `${cat.id}/${cat.sections[0].id}` : null
+  })
   const [viewMode, setViewMode] = useState<'front' | 'back'>('front')
   const [exerciseName, setExerciseName] = useState<string | null>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -356,6 +392,15 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
     [query, muscleFilter],
   )
 
+  const homeCategories = useMemo(
+    () =>
+      HOME_ORDER.map((id) => categories.find((c) => c.id === id)).filter(
+        (cat): cat is GuideCategory => !!cat && cat.sections.some((sec) => matchesQuery(cat, sec)),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query],
+  )
+
   const activityCategories = categories.filter(
     (cat) => cat.group === 'activity' && cat.sections.some((sec) => matchesQuery(cat, sec)),
   )
@@ -385,7 +430,7 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
     if (!el) return
     const max = el.scrollWidth - el.clientWidth
     if (max <= 0) return setActiveTile(0)
-    setActiveTile(Math.round((el.scrollLeft / max) * (muscleCategories.length - 1)))
+    setActiveTile(Math.round((el.scrollLeft / max) * (homeCategories.length - 1)))
   }
 
   return (
@@ -428,26 +473,23 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
           </div>
         </div>
         <div className="gg-track" ref={trackRef} onScroll={onTrackScroll} role="list">
-          {muscleCategories.map((cat) => (
+          {homeCategories.map((cat) => (
             <button
               key={cat.id}
               type="button"
               role="listitem"
               className={`gg-tile${selected?.cat.id === cat.id ? ' is-active' : ''}`}
               aria-pressed={selected?.cat.id === cat.id}
-              onClick={() => {
-                if (isFull) setMuscleFilter(cat.id)
-                selectSection(cat.id, cat.sections[0].id)
-              }}
+              onClick={() => (onOpenCategory ? onOpenCategory(cat.id) : selectSection(cat.id, cat.sections[0].id))}
             >
-              <img src={groupImages[cat.id]} alt="" loading="lazy" />
+              <img src={groupImages[cat.id]} alt="" width={627} height={627} loading="lazy" decoding="async" />
               <span>{cat.label}</span>
             </button>
           ))}
         </div>
-        {muscleCategories.length === 0 && <p className="gg-empty">ไม่พบกลุ่มที่ตรงกับคำค้น</p>}
+        {homeCategories.length === 0 && <p className="gg-empty">ไม่พบกลุ่มที่ตรงกับคำค้น</p>}
         <div className="gg-dots" aria-hidden="true">
-          {muscleCategories.map((cat, i) => (
+          {homeCategories.map((cat, i) => (
             <span key={cat.id} className={i === activeTile ? 'is-active' : ''} />
           ))}
         </div>
@@ -565,16 +607,38 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
 
           {(() => {
             const images = activeEx ? getExerciseImages(activeEx) : null
+            const mappedEx = selected.sec.exercises.filter((e) => getExerciseImages(e) !== null)
             return (
               <>
+                {mappedEx.length > 0 && (
+                  <div className="gg-ex-picker">
+                    <div className="gg-ex-current" aria-live="polite">
+                      <span className="gg-photo-label">กำลังดู</span>
+                      <strong>{activeEx?.split(' — ')[0]}</strong>
+                    </div>
+                    <div className="gg-ex-list" role="group" aria-label="เลือกท่าที่ต้องการดูภาพ">
+                      {mappedEx.map((ex) => (
+                        <button
+                          key={ex}
+                          type="button"
+                          className={`gg-ex-btn${ex === activeEx ? ' is-active' : ''}`}
+                          aria-pressed={ex === activeEx}
+                          onClick={() => setExerciseName(ex)}
+                        >
+                          {ex}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="gg-photo-panel">
                   {images ? (
                     (['start', 'finish'] as const).map((step) => {
                       const label = step === 'start' ? images.startLabel : images.finishLabel
                       return (
-                        <div className="gg-photo-slot" key={step}>
+                        <div className="gg-photo-slot" key={`${activeEx}-${step}`}>
                           <span className="gg-photo-label">{step === 'start' ? 'ท่าเริ่มต้น' : 'ท่าสุดท้าย'}</span>
-                          <img className="gg-photo-img" src={images[step]} alt={`${activeEx} ${label}`} loading="lazy" decoding="async" />
+                          <LoadableImage className="gg-photo-img" src={images[step]} alt={`${activeEx} ${label}`} />
                           <span className="gg-photo-step">{label}</span>
                         </div>
                       )
@@ -595,32 +659,16 @@ export default function Guide({ variant = 'full' }: { variant?: 'home' | 'full' 
             )
           })()}
 
+          <p className="gg-anatomy-note">ภาพประกอบทั่วไปเพื่อช่วยดูตำแหน่งกล้ามเนื้อ ไม่ใช่แผนผังกายวิภาคที่ได้รับการรับรอง</p>
           <div className="anatomy-layout">
             <AnatomyDiagram label={selected.sec.label} viewMode={viewMode} zone={selected.sec.zone} />
             <div className="anatomy-content">
               <section className="anatomy-box">
                 <h4>ท่าแนะนำ</h4>
                 <ul>
-                  {selected.sec.exercises.map((ex) => {
-                    const mapped = getExerciseImages(ex) !== null
-                    const isActive = mapped && ex === activeEx
-                    return (
-                      <li key={ex}>
-                        {mapped ? (
-                          <button
-                            type="button"
-                            className={`gg-ex-btn${isActive ? ' is-active' : ''}`}
-                            aria-pressed={isActive}
-                            onClick={() => setExerciseName(ex)}
-                          >
-                            {ex}
-                          </button>
-                        ) : (
-                          ex
-                        )}
-                      </li>
-                    )
-                  })}
+                  {selected.sec.exercises.map((ex) => (
+                    <li key={ex}>{ex}</li>
+                  ))}
                 </ul>
               </section>
               <section className="anatomy-box">
