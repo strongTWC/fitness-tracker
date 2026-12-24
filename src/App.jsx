@@ -340,45 +340,42 @@ function App() {
 
               <section className="fit-gym-panel" aria-labelledby="checkin-panel-title">
                 <div className="fit-polish-heading"><span className="fit-eyebrow">READY TO TRAIN</span><h2 id="checkin-panel-title">เช็คอินยิม</h2></div>
-                <div className="fit-gym-selected">
-                  <div className="fit-gym-selected-copy">
+                <label className="fit-gym-selected fit-gym-compact-picker">
+                  <span className="fit-gym-selected-copy" aria-hidden="true">
                     <span className="fit-gym-icon"><Dumbbell size={18} /></span>
                     <span>
-                      <small id="selected-gym-title">สาขาที่เลือก</small>
-                      <b title={selectedGym?.name || 'กรุณาเลือกสาขา'}>{selectedGym?.name || 'กรุณาเลือกสาขา'}</b>
-                      <small>{selectedGym && position
+                      <small>สาขาที่เลือก</small>
+                      <b>{selectedGym?.name || 'กรุณาเลือกสาขา'}</b>
+                      <small id="selected-gym-status">{selectedGym && position
                         ? formatDistance(distanceBetween(position.lat, position.lng, selectedGym.lat, selectedGym.lng))
                         : selectedGym ? 'ตรวจตำแหน่งเมื่อยืนยัน' : 'เลือกยิมก่อนเช็คอิน'}</small>
                     </span>
-                  </div>
-
-                </div>
+                  </span>
+                  <ChevronDown className="fit-gym-compact-chevron" size={20} aria-hidden="true" />
+                  <select
+                    aria-label="เลือกสาขายิม"
+                    aria-describedby="selected-gym-status"
+                    value={selectedGymId || ''}
+                    onChange={(event) => selectGym(gyms.find((gym) => gym.id === event.target.value))}
+                  >
+                    <option value="" disabled>เลือกสาขายิม...</option>
+                    {selectedGym && !options.some((gym) => gym.id === selectedGym.id) && (
+                      <option value={selectedGym.id} disabled>{selectedGym.name} (สาขาที่เลือก)</option>
+                    )}
+                    {recentVisible.length > 0 && (
+                      <optgroup label={checkins.length ? 'สาขาที่ไปล่าสุด' : 'สาขายอดนิยม'}>
+                        {recentVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
+                      </optgroup>
+                    )}
+                    {otherVisible.length > 0 && (
+                      <optgroup label="สาขาอื่น ๆ">
+                        {otherVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
+                      </optgroup>
+                    )}
+                  </select>
+                </label>
 
                 <div className="fit-gym-combobox fit-gym-native-picker">
-                  <label className="fit-native-gym-select">
-                    <MapPin size={17} aria-hidden="true" />
-                    <select
-                      aria-label="เลือกสาขายิม"
-                      value={selectedGymId || ''}
-                      onChange={(event) => selectGym(gyms.find((gym) => gym.id === event.target.value))}
-                    >
-                      <option value="" disabled>เลือกสาขายิม...</option>
-                      {selectedGym && !options.some((gym) => gym.id === selectedGym.id) && (
-                        <option value={selectedGym.id} disabled>{selectedGym.name} (สาขาที่เลือก)</option>
-                      )}
-                      {recentVisible.length > 0 && (
-                        <optgroup label={checkins.length ? 'สาขาที่ไปล่าสุด' : 'สาขายอดนิยม'}>
-                          {recentVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
-                        </optgroup>
-                      )}
-                      {otherVisible.length > 0 && (
-                        <optgroup label="สาขาอื่น ๆ">
-                          {otherVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
-                        </optgroup>
-                      )}
-                    </select>
-                    <ChevronDown size={17} aria-hidden="true" />
-                  </label>
                   <div className="fit-native-gym-actions">
                     <button type="button" className="fit-native-gym-filter" aria-expanded={gymFiltersOpen}
                       aria-controls="gym-native-filters" onClick={() => setGymFiltersOpen((open) => !open)}>
