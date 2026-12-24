@@ -44,14 +44,14 @@
   box-sizing: border-box;
 }
 
-.is-home-light .hv-top {
+.hv-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.is-home-light .hv .hv-avatar,
-.is-home-light .hv .hv-avatar.fit-avatar-initial {
+.hv .hv-avatar,
+.hv .hv-avatar.fit-avatar-initial {
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -65,7 +65,7 @@
   border: 0;
 }
 
-.is-home-light .hv-icon-btn {
+.hv-icon-btn {
   width: 44px;
   height: 44px;
   display: grid;
@@ -186,25 +186,25 @@
 }
 
 /* Section headings and list rows */
-.is-home-light .hv-section {
+.hv-section {
   margin-top: 22px;
 }
 
-.is-home-light .hv-section-head {
+.hv-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
 }
 
-.is-home-light .hv-section-head h2 {
+.hv-section-head h2 {
   margin: 0;
   color: #F2F4EF;
   font-size: 17px;
   font-weight: 600;
 }
 
-.is-home-light .hv-section-head button {
+.hv-section-head button {
   padding: 6px 0;
   border: 0;
   background: none;
@@ -213,7 +213,7 @@
   cursor: pointer;
 }
 
-.is-home-light .hv-list {
+.hv-list {
   display: grid;
   margin: 0;
   padding: 6px 16px;
@@ -222,7 +222,7 @@
   background: #141816;
 }
 
-.is-home-light .hv-row {
+.hv-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -230,11 +230,11 @@
   border-bottom: 1px solid #242B25;
 }
 
-.is-home-light .hv-row:last-child {
+.hv-row:last-child {
   border-bottom: 0;
 }
 
-.is-home-light .hv-check {
+.hv-check {
   display: grid;
   place-items: center;
   flex: none;
@@ -245,19 +245,19 @@
   color: #0B0D0C;
 }
 
-.is-home-light .hv-check-muted {
+.hv-check-muted {
   background: #242B25;
   color: #8D978B;
 }
 
-.is-home-light .hv-row-body {
+.hv-row-body {
   display: grid;
   flex: 1;
   min-width: 0;
   gap: 2px;
 }
 
-.is-home-light .hv-row-body b {
+.hv-row-body b {
   overflow: hidden;
   color: #F2F4EF;
   font-size: 14px;
@@ -266,12 +266,12 @@
   white-space: nowrap;
 }
 
-.is-home-light .hv-row-body small {
+.hv-row-body small {
   color: #8D978B;
   font-size: 12px;
 }
 
-.is-home-light .hv-pts {
+.hv-pts {
   flex: none;
   color: #A3E635;
   font-size: 13px;
@@ -758,4 +758,14 @@
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 16px;
+}
+
+/* Dark Home: Gym Guide carousel peek runs to the screen edge instead of stopping at the section padding */
+.fit-app:not(.is-home-light) .hv-guide .gg-track {
+  width: calc(100% + 28px);
+  max-width: none;
+  margin: 0 -14px;
+  padding-left: 14px;
+  padding-right: 14px;
+  scroll-padding: 0 14px;
 }
