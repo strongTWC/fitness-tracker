@@ -126,7 +126,10 @@
 .fit-app[data-theme="light"] .gg-detail-head {
   color: #111111;
 }
-.fit-app[data-theme="light"] .gg-picker-tag,
+/* Muscle tags are dark chips (#182216), so their text must be light, not muted grey */
+.fit-app[data-theme="light"] .gg-picker-tag {
+  color: #C7E68F;
+}
 .fit-app[data-theme="light"] .gg-photo-label,
 .fit-app[data-theme="light"] .gym-guide-kicker,
 .fit-app[data-theme="light"] .gym-guide-header p,
