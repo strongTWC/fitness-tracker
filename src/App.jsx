@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Activity, Check, ChevronDown, Clock3, Dumbbell, Flame,
   LocateFixed, MapPin, Search, UserRound, X,
@@ -143,7 +143,7 @@ function App() {
   const [confirmError, setConfirmError] = useState('')
   const [leaderboardTick, setLeaderboardTick] = useState(0)
   const [selectedGymId, setSelectedGymId] = useState(null)
-  const [gymListOpen, setGymListOpen] = useState(false)
+  const [gymFiltersOpen, setGymFiltersOpen] = useState(false)
   const [confirmGym, setConfirmGym] = useState(null)
   const [search, setSearch] = useState('')
   const [brand, setBrand] = useState('ทั้งหมด')
@@ -152,10 +152,7 @@ function App() {
   const [notice, setNotice] = useState('')
   const [footerModal, setFooterModal] = useState(null)
   const [formNotice, setFormNotice] = useState('')
-  const [activeIndex, setActiveIndex] = useState(-1)
   const [, setTargetVersion] = useState(0) // re-render when the monthly target changes
-  const gymComboRef = useRef(null)
-  const gymInputRef = useRef(null)
 
   const selectedGym = gyms.find((gym) => gym.id === selectedGymId) || null
   const combo = getCombo(checkins)
@@ -216,62 +213,19 @@ function App() {
   const otherVisible = filteredGyms.filter((gym) => !recentIds.has(gym.id))
   const options = [...recentVisible, ...otherVisible]
 
-  function openPicker() {
-    if (gymListOpen) return
-    setSearch('')
-    setActiveIndex(-1)
-    setGymListOpen(true)
-  }
-
-  function closePicker() {
-    setGymListOpen(false)
-    setSearch('')
-    setActiveIndex(-1)
-  }
-
   function selectGym(gym) {
+    if (!gym) return
     setSelectedGymId(gym.id)
-    closePicker()
+    setGymFiltersOpen(false)
+    setSearch('')
     setNotice('')
   }
 
-  function onGymKeyDown(event) {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      if (!gymListOpen) { openPicker(); return }
-      if (!options.length) return
-      setActiveIndex((index) => {
-        if (event.key === 'ArrowDown') return (index + 1) % options.length
-        return index <= 0 ? options.length - 1 : index - 1
-      })
-    } else if (event.key === 'Enter') {
-      if (gymListOpen && options[activeIndex]) {
-        event.preventDefault()
-        selectGym(options[activeIndex])
-      }
-    } else if (event.key === 'Escape') {
-      if (gymListOpen) {
-        event.preventDefault()
-        closePicker()
-      }
-    } else if (event.key === 'Tab') {
-      closePicker()
-    }
+  function gymOptionText(gym) {
+    return gym.distance === null || gym.distance === undefined
+      ? gym.name
+      : `${gym.name} · ${formatDistance(gym.distance)}`
   }
-
-  useEffect(() => {
-    if (!gymListOpen) return
-    function handlePointerDown(event) {
-      if (!gymComboRef.current?.contains(event.target)) closePicker()
-    }
-    document.addEventListener('pointerdown', handlePointerDown)
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [gymListOpen])
-
-  useEffect(() => {
-    if (activeIndex < 0 || !options[activeIndex]) return
-    document.getElementById(`gym-option-${options[activeIndex].id}`)?.scrollIntoView({ block: 'nearest' })
-  }, [activeIndex])
 
   function locateMe() {
     if (!navigator.geolocation || !window.isSecureContext) {
@@ -306,7 +260,7 @@ function App() {
         ? `เช็คอินสำเร็จ รับ +${data.points} PTS และโบนัสสตรีคครั้งแรก +${data.bonus_points} PTS`
         : `เช็คอินที่ ${gym.name} แล้ว รับ +${data.points} PTS`)
       setSelectedGymId(null)
-      setGymListOpen(false)
+      setGymFiltersOpen(false)
       setConfirmGym(null)
       checkinsRemote.reload({ silent: true })
       setLeaderboardTick((tick) => tick + 1)
@@ -463,91 +417,63 @@ function App() {
                   )}
                 </div>
 
-                <div className="fit-gym-combobox" ref={gymComboRef}>
-                  <div className="fit-combobox-input" data-open={gymListOpen} onClick={() => gymInputRef.current?.focus()}>
-                    <Search size={16} aria-hidden="true" />
-                    <input
-                      ref={gymInputRef}
-                      type="text"
-                      role="combobox"
-                      aria-label="ค้นหาหรือเลือกสาขายิม"
-                      aria-expanded={gymListOpen}
-                      aria-controls="gym-listbox"
-                      aria-autocomplete="list"
-                      aria-activedescendant={gymListOpen && options[activeIndex] ? `gym-option-${options[activeIndex].id}` : undefined}
-                      autoComplete="off"
-                      placeholder="ค้นหาหรือเลือกสาขายิม..."
-                      value={gymListOpen ? search : (selectedGym?.name || '')}
-                      onFocus={openPicker}
-                      onClick={openPicker}
-                      onChange={(event) => { setSearch(event.target.value); setActiveIndex(-1); setGymListOpen(true) }}
-                      onKeyDown={onGymKeyDown}
-                    />
-                    <ChevronDown size={18} aria-hidden="true" />
+                <div className="fit-gym-combobox fit-gym-native-picker">
+                  <label className="fit-native-gym-select">
+                    <MapPin size={17} aria-hidden="true" />
+                    <select
+                      aria-label="เลือกสาขายิม"
+                      value={selectedGymId || ''}
+                      onChange={(event) => selectGym(gyms.find((gym) => gym.id === event.target.value))}
+                    >
+                      <option value="" disabled>เลือกสาขายิม...</option>
+                      {selectedGym && !options.some((gym) => gym.id === selectedGym.id) && (
+                        <option value={selectedGym.id} disabled>{selectedGym.name} (สาขาที่เลือก)</option>
+                      )}
+                      {recentVisible.length > 0 && (
+                        <optgroup label={checkins.length ? 'สาขาที่ไปล่าสุด' : 'สาขายอดนิยม'}>
+                          {recentVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
+                        </optgroup>
+                      )}
+                      {otherVisible.length > 0 && (
+                        <optgroup label="สาขาอื่น ๆ">
+                          {otherVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
+                        </optgroup>
+                      )}
+                    </select>
+                    <ChevronDown size={17} aria-hidden="true" />
+                  </label>
+                  <div className="fit-native-gym-actions">
+                    <button type="button" className="fit-native-gym-filter" aria-expanded={gymFiltersOpen}
+                      aria-controls="gym-native-filters" onClick={() => setGymFiltersOpen((open) => !open)}>
+                      <Search size={15} aria-hidden="true" /> ค้นหา / กรอง
+                      {(brand !== 'ทั้งหมด' || search.trim()) && <span>{options.length}/{gyms.length}</span>}
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="fit-location" onClick={locateMe} disabled={locating}>
+                      <LocateFixed size={14} aria-hidden="true" /> {locating ? 'กำลังค้นหา…' : 'ค้นหาตำแหน่ง'}
+                    </button>
                   </div>
-
-                  {gymListOpen && (
-                    <div className="fit-gym-dropdown">
-                      <div className="fit-gym-tools">
-                        <button type="button" className="fit-location" onClick={locateMe} disabled={locating}>
-                          <LocateFixed size={14} /> {locating ? 'กำลังค้นหา…' : 'ค้นหาตำแหน่ง'}
-                        </button>
-                        <div className="fit-brand-filters">
-                          {['ทั้งหมด', 'Fitness First', 'Jetts'].map((item) => (
-                            <button key={item} type="button" className={brand === item ? 'active' : ''} onClick={() => setBrand(item)}>{item}</button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="fit-gym-listbox" id="gym-listbox" role="listbox" aria-label="รายชื่อสาขายิม">
-                        {recentVisible.length > 0 && (
-                          <div className="fit-gym-group-label" aria-hidden="true">
-                            <MapPin size={13} /> {checkins.length ? 'สาขาที่ไปล่าสุด' : 'สาขายอดนิยม'}
-                          </div>
-                        )}
-                        {recentVisible.map((gym, index) => (
-                          <div
-                            key={gym.id}
-                            id={`gym-option-${gym.id}`}
-                            role="option"
-                            aria-selected={selectedGymId === gym.id}
-                            className={`fit-gym-option ${index === activeIndex ? 'active' : ''} ${selectedGymId === gym.id ? 'selected' : ''}`}
-                            onMouseDown={(event) => event.preventDefault()}
-                            onClick={() => selectGym(gym)}
-                            onMouseEnter={() => setActiveIndex(index)}
-                          >
-                            <span className="fit-gym-option-text"><b>{gym.name}</b><small>{gym.address}</small></span>
-                            <em className="fit-gym-badge"><Clock3 size={11} aria-hidden="true" /> ล่าสุด</em>
-                            {gym.distance !== null && <strong>{formatDistance(gym.distance)}</strong>}
-                          </div>
+                  {gymFiltersOpen && (
+                    <div className="fit-native-gym-filters" id="gym-native-filters">
+                      <label className="fit-combobox-input">
+                        <Search size={16} aria-hidden="true" />
+                        <input type="search" aria-label="ค้นหาชื่อสาขาหรือที่อยู่"
+                          placeholder="ค้นหาชื่อสาขาหรือที่อยู่..." value={search}
+                          onChange={(event) => setSearch(event.target.value)} />
+                      </label>
+                      <div className="fit-brand-filters" role="group" aria-label="กรองตามแบรนด์ยิม">
+                        {['ทั้งหมด', 'Fitness First', 'Jetts'].map((item) => (
+                          <button key={item} type="button" className={brand === item ? 'active' : ''}
+                            aria-pressed={brand === item} onClick={() => setBrand(item)}>{item}</button>
                         ))}
-                        {otherVisible.length > 0 && (
-                          <div className="fit-gym-group-label" aria-hidden="true">
-                            <Dumbbell size={13} /> สาขาทั้งหมด
-                          </div>
-                        )}
-                        {otherVisible.map((gym, offset) => {
-                          const index = recentVisible.length + offset
-                          return (
-                            <div
-                              key={gym.id}
-                              id={`gym-option-${gym.id}`}
-                              role="option"
-                              aria-selected={selectedGymId === gym.id}
-                              className={`fit-gym-option ${index === activeIndex ? 'active' : ''} ${selectedGymId === gym.id ? 'selected' : ''}`}
-                              onMouseDown={(event) => event.preventDefault()}
-                              onClick={() => selectGym(gym)}
-                              onMouseEnter={() => setActiveIndex(index)}
-                            >
-                              <span className="fit-gym-option-text"><b>{gym.name}</b><small>{gym.address}</small></span>
-                              {gym.distance !== null && <strong>{formatDistance(gym.distance)}</strong>}
-                            </div>
-                          )
-                        })}
                       </div>
-                      {!options.length && <p className="fit-empty fit-gym-empty" role="status">ไม่พบสาขาที่ตรงกับคำค้น</p>}
+                      <div className="fit-native-gym-results">
+                        <span role="status">พบ {options.length} สาขา</span>
+                        <button type="button" onClick={() => { setSearch(''); setBrand('ทั้งหมด') }}>ล้างตัวกรอง</button>
+                      </div>
                     </div>
                   )}
+                  {options.length === 0 && <p className="fit-empty fit-gym-empty" role="status">ไม่พบสาขาที่ตรงกับคำค้น</p>}
                 </div>
                 {ready && !user && <p className="fit-notice" role="status">เข้าสู่ระบบเพื่อเช็คอินและเก็บคะแนนของคุณ</p>}
                 {notice && <p className="fit-notice" role="status">{notice}</p>}
