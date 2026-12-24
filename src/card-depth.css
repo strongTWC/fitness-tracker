@@ -1,0 +1,14 @@
+/* Dark cards get depth: a soft top-to-bottom sheen, a faint light edge and a soft shadow.
+   Approved as option A (Dec 24). Applies only to the dark surfaces, never to the white cards
+   in light theme. Loaded last so it wins over the older card rules. */
+.hv-activity,
+.hv-guide,
+.mgp-card,
+.home-challenge {
+  background: linear-gradient(180deg, #1B211D 0%, #151A17 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 10px 24px -10px rgba(0, 0, 0, 0.7),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
