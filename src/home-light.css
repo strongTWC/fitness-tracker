@@ -80,7 +80,7 @@
 
 .is-home-light .hv-greeting h1 {
   margin: 22px 0 2px;
-  color: #F2F4EF;
+  color: #111111;
   font-size: 26px;
   font-weight: 600;
   line-height: 1.25;
@@ -89,7 +89,7 @@
 
 .is-home-light .hv-greeting p {
   margin: 0;
-  color: #8D978B;
+  color: #6E6E75;
   font-size: 14px;
 }
 
@@ -617,7 +617,7 @@
   background: #141816;
 }
 
-.is-home-light .hv-guide .gym-guide-title {
+.is-home-light.fit-app .hv-guide .gym-guide-title {
   color: #F2F4EF;
 }
 
@@ -744,10 +744,6 @@
   color: #8D978B;
 }
 
-.is-home-light .hv-guide .gg-carousel-head h3 {
-  color: #111111;
-}
-
 .is-home-light .hv-guide .gg-dots span {
   background: #2F372F;
 }
@@ -772,4 +768,12 @@
   padding-left: 14px;
   padding-right: 14px;
   scroll-padding: 0 14px;
+}
+
+/* Section titles and links sit on the light Home page (#F2F2EF), not on dark cards */
+.is-home-light .hv-section-head h2 {
+  color: #111111;
+}
+.is-home-light .hv-section-head button {
+  color: #6E6E75;
 }

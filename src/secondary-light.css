@@ -148,3 +148,39 @@
   border-color: #4D7C0F;
   color: #FFFFFF;
 }
+
+/* Tab bar labels in light theme. The dark defaults from tab-bar-host.css made the active
+   label #F2F4EF on white (about 1:1). */
+.fit-tabbar-host[data-theme="light"] .tbb {
+  --tbb-text: #6E6E75;
+  --tbb-text-on: #141417;
+}
+
+/* Secondary screens were painted with the dark card colour (var(--fit-card)), so the dark
+   headings sat on dark. Let the light page show through. */
+.fit-app[data-theme="light"] .fit-secondary-view,
+.fit-app[data-theme="light"] .fit-profile-view,
+.fit-app[data-theme="light"] .fit-guide-screen {
+  background: transparent;
+}
+
+/* Gym Guide tab (light page): the picker heading was #eff3ea, nearly invisible on #F2F2EF */
+.fit-app[data-theme="light"]:not(.is-home-light) .gg-picker-head h3 {
+  color: #111111;
+}
+
+/* Muted and accent text on light surfaces. #8D978B is 2.7:1 on #F2F2EF; lime #A3E635 is 1.3:1.
+   Use the palette muted #6E6E75 and dark green accent #4D7C0F instead. */
+.fit-app[data-theme="light"] .fit-eyebrow {
+  color: #4D7C0F;
+}
+.fit-app[data-theme="light"] .fit-footer button,
+.fit-app[data-theme="light"] .fit-footer a {
+  color: #6E6E75;
+}
+.fit-app[data-theme="light"]:not(.is-home-light) .gg-picker-head span {
+  color: #6E6E75;
+}
+.fit-app[data-theme="light"] .fit-profile-card p {
+  color: #6E6E75;
+}
