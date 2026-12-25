@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import React from 'react'
 import App from './App.jsx'
+import { captureInviteLink } from './lib/groupInviteLink'
 import { ProfileProvider } from './lib/ProfileProvider.jsx'
 import './base.css'
 import './styles.css'
@@ -15,10 +16,12 @@ import './card-depth.css'
 import './fit-polish-preview.css'
 import './guide-detail.js'
 
+const initialInvite = captureInviteLink()
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ProfileProvider>
-      <App />
+      <App initialInvite={initialInvite} />
     </ProfileProvider>
   </React.StrictMode>,
 )

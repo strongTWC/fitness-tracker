@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, KeyRound, Loader2, LogIn, Plus, RefreshCw, Users } from 'lucide-react'
+import { Copy, KeyRound, Link2, Loader2, LogIn, Plus, RefreshCw, Users } from 'lucide-react'
 import TopThreeChallenge from './TopThreeChallenge'
 import { useProfile } from '../lib/ProfileProvider.jsx'
 import { leaderboardPlayers } from '../lib/leaderboardPlayers.js'
@@ -7,6 +7,7 @@ import {
   createGroup, fetchMyGroups, formatInviteCode, getGroupLeaderboard,
   joinGroupByCode, rotateGroupInvite, supabaseConfigured,
 } from '../lib/fitcheckApi'
+import { buildInviteLink } from '../lib/groupInviteLink'
 import { bangkokMonth } from '../lib/time'
 import { POLL_INTERVAL_MS, usePolling, useRemote } from '../lib/useRemote'
 import '../group-leaderboard.css'
@@ -28,24 +29,41 @@ function InviteCode({ invite, onDismiss }) {
   const [copied, setCopied] = useState('')
   const code = formatInviteCode(invite.code)
 
-  async function copy() {
+  const link = buildInviteLink(invite.code)
+
+  async function copy(value, message) {
     try {
-      await navigator.clipboard.writeText(code)
-      setCopied('คัดลอกแล้ว')
+      await navigator.clipboard.writeText(value)
+      setCopied(message)
     } catch {
       setCopied('คัดลอกไม่สำเร็จ กรุณาเลือกข้อความแล้วคัดลอกเอง')
     }
   }
 
+  async function share() {
+    try {
+      await navigator.share({ title: 'เข้าร่วมกลุ่ม FitCheck', url: link })
+    } catch (error) {
+      if (error?.name !== 'AbortError') setCopied('แชร์ไม่สำเร็จ ลองคัดลอกลิงก์แทน')
+    }
+  }
+
   return (
-    <div className="gl-invite" role="status">
-      <small>รหัสเชิญกลุ่ม “{invite.groupName}” (แสดงครั้งเดียว จดหรือคัดลอกไว้ตอนนี้)</small>
-      <code>{code}</code>
-      <small>หมดอายุ {dateFormatter.format(new Date(invite.expiresAt))}</small>
+    <div className="gl-invite">
+      <small>เชิญเพื่อนเข้ากลุ่ม “{invite.groupName}”</small>
+      <b>ส่งลิงก์ให้เพื่อนเข้าร่วมได้เลย</b>
+      <small>แสดงลิงก์ครั้งเดียว · หมดอายุ {dateFormatter.format(new Date(invite.expiresAt))} · แชร์กับคนที่ต้องการเชิญเท่านั้น</small>
+      {link && <input className="gl-invite-link" aria-label="ลิงก์เชิญกลุ่ม" value={link} readOnly onFocus={(event) => event.target.select()} />}
       <div className="gl-actions">
-        <button type="button" className="gl-btn" onClick={copy}><Copy size={14} /> คัดลอก</button>
+        {link && <button type="button" className="gl-btn gl-link-primary" onClick={() => copy(link, 'คัดลอกลิงก์แล้ว')}><Link2 size={16} /> คัดลอกลิงก์</button>}
+        {link && typeof navigator.share === 'function' && <button type="button" className="gl-btn gl-btn-ghost" onClick={share}>แชร์</button>}
         <button type="button" className="gl-btn gl-btn-ghost" onClick={onDismiss}>ปิด</button>
       </div>
+      <details>
+        <summary>ใช้รหัสเชิญแทน (สำรอง)</summary>
+        <code>{code}</code>
+        <button type="button" className="gl-btn gl-btn-ghost" onClick={() => copy(code, 'คัดลอกรหัสแล้ว')}><Copy size={14} /> คัดลอกรหัส</button>
+      </details>
       {copied && <small role="status">{copied}</small>}
     </div>
   )
@@ -115,13 +133,13 @@ function JoinGroupForm({ onJoined }) {
 
 // กระดานผู้นำของกลุ่ม: เลือกกลุ่ม ดูอันดับ สร้าง/เข้าร่วมกลุ่ม และหมุนรหัสเชิญ (เจ้าของกลุ่ม)
 // อัปเดตอัตโนมัติทุก 45 วินาทีเมื่อแท็บมองเห็นอยู่ และทันทีที่ refreshToken เปลี่ยน (หลังเช็คอิน)
-export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn }) {
+export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn, initialGroupId = null }) {
   const { user: profileUser, profile, avatarUrl } = useProfile()
   const signedIn = Boolean(user)
   const groupsRemote = useRemote(fetchMyGroups, signedIn, user?.id ?? '')
   const groups = groupsRemote.data ?? []
 
-  const [selectedId, setSelectedId] = useState(null)
+  const [selectedId, setSelectedId] = useState(initialGroupId)
   const [invite, setInvite] = useState(null)
   const [rotating, setRotating] = useState(false)
   const [rotateError, setRotateError] = useState('')
@@ -161,7 +179,7 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
   // ออกจากระบบหรือสลับบัญชี: ล้างทุกอย่างที่เป็นของบัญชีเดิม
   useEffect(() => {
     setInvite(null)
-    setSelectedId(null)
+    setSelectedId(initialGroupId)
     setShowManage(false)
     setUpdatedAt(null)
   }, [user?.id])
@@ -183,7 +201,7 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
 
   async function rotate() {
     if (!selected || rotating) return
-    if (!window.confirm(`สร้างรหัสเชิญใหม่ให้กลุ่ม “${selected.name}”? รหัสเดิมจะใช้ไม่ได้ทันที`)) return
+    if (!window.confirm(`สร้างลิงก์เชิญใหม่ให้กลุ่ม “${selected.name}”? ลิงก์และรหัสเดิมจะใช้ไม่ได้ทันที`)) return
     setRotating(true)
     setRotateError('')
     const { data, error } = await rotateGroupInvite(selected.id)
@@ -264,9 +282,9 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
               <JoinGroupForm onJoined={handleJoined} />
               {isOwner && (
                 <div className="gl-form">
-                  <span>รหัสเชิญของกลุ่ม “{selected.name}”</span>
+                  <span>ลิงก์เชิญของกลุ่ม “{selected.name}”</span>
                   <button type="button" className="gl-btn gl-btn-ghost" onClick={rotate} disabled={rotating}>
-                    {rotating ? <Loader2 size={14} className="gl-spin" /> : <RefreshCw size={14} />} สร้างรหัสเชิญใหม่
+                    {rotating ? <Loader2 size={14} className="gl-spin" /> : <RefreshCw size={14} />} สร้างลิงก์เชิญใหม่
                   </button>
                   {rotateError && <p className="gl-error" role="alert">{rotateError}</p>}
                 </div>
