@@ -38,3 +38,20 @@
 .gl-spin{animation:gl-spin 1s linear infinite}
 @keyframes gl-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.gl-spin{animation:none}}
+
+/* Invite link: use the existing matte-glass palette and minimum touch targets. */
+.gl-invite-link{width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--polish-line,#33422b);border-radius:10px;background:var(--polish-surface,#0f1210);color:var(--polish-text,#f2f4ef);font:inherit;font-size:16px;user-select:all}
+.gl-invite details summary{cursor:pointer;font-size:12px;padding:10px 0;color:var(--polish-text,#f2f4ef)}
+.gl-invite details .gl-btn{margin-top:8px}
+.gl-link-prompt{padding:16px;gap:10px;scroll-margin-top:75px;background:var(--polish-surface,#182216);border-color:var(--polish-line,#33422b);color:var(--polish-text,#f2f4ef);backdrop-filter:blur(15px)}
+.gl-link-heading{display:flex;gap:9px;align-items:center}
+.gl-link-heading svg{color:#7ab62b;flex-shrink:0}
+.gl-link-heading h2{margin:0;font-size:17px}
+.gl-link-prompt p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+:root .fit-app .gl-invite .gl-btn.gl-link-primary{background:#a3e635;color:#17200d;border:1px solid #a3e635}
+#monthly-group-challenge{scroll-margin-top:75px}
+:root .fit-app .gl-invite{background:var(--polish-surface-2);color:var(--polish-text);border-color:var(--polish-line);backdrop-filter:blur(15px)}
+:root .fit-app .gl-invite small{color:var(--polish-muted)}
+:root .fit-app .gl-invite code{background:var(--polish-field);color:var(--polish-accent)}
+:root .fit-app .gl-link-prompt .gl-error{color:var(--polish-warn)}
+.gl-invite-link:focus-visible,.gl-invite summary:focus-visible{outline:2px solid var(--polish-accent,#a3e635);outline-offset:2px}

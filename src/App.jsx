@@ -4,6 +4,8 @@ import {
   LocateFixed, MapPin, Search, UserRound, X,
 } from 'lucide-react'
 import GroupLeaderboard from './components/GroupLeaderboard'
+import GroupInvitePrompt from './components/GroupInvitePrompt'
+import { captureInviteLink, clearPendingInvite } from './lib/groupInviteLink'
 import { TabBar } from './components/ui/tab-bar'
 import { useProfile } from './lib/ProfileProvider.jsx'
 import { checkInAt, fetchMyCheckins } from './lib/fitcheckApi'
@@ -124,7 +126,7 @@ function MyAvatar({ className = 'fit-avatar' }) {
     : <span className={`${className} fit-avatar-initial`}>{(displayName || (user ? "U" : "G")).charAt(0).toUpperCase()}</span>
 }
 
-function App() {
+function App({ initialInvite = null }) {
   const [view, setView] = useState('home')
   const [guideTarget, setGuideTarget] = useState(null)
   // Clear the Home->Gym Guide target when leaving Gym Guide, so the Gym Guide tab opens normally.
@@ -134,6 +136,29 @@ function App() {
   const [theme, setTheme] = useState(() => (typeof localStorage !== 'undefined' && localStorage.getItem('fitcheck-theme') === 'light' ? 'light' : 'dark'))
   useEffect(() => { try { localStorage.setItem('fitcheck-theme', theme) } catch { /* storage unavailable */ } }, [theme])
   const { user, ready, displayName, avatarUrl } = useProfile()
+  const [pendingInvite, setPendingInvite] = useState(initialInvite)
+  const [joinedGroup, setJoinedGroup] = useState(null)
+  useEffect(() => {
+    function onHashChange() {
+      if (!window.location.hash.startsWith('#join=')) return
+      setPendingInvite(captureInviteLink())
+      setJoinedGroup(null)
+      setView('home')
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+  function dismissInvite() {
+    clearPendingInvite()
+    setPendingInvite(null)
+  }
+  function onInviteJoined(result, joinedUserId) {
+    dismissInvite()
+    setJoinedGroup({ id: result.group_id, userId: joinedUserId, alreadyMember: result.already_member })
+    setView('home')
+  }
+  const myJoinedGroup = user && joinedGroup?.userId === user.id ? joinedGroup : null
   // เช็คอินอ่านจาก server (RLS: เห็นเฉพาะของตัวเอง) ไม่เก็บใน localStorage อีกต่อไป
   const checkinsRemote = useRemote(fetchMyCheckins, Boolean(user), user?.id ?? '')
   const checkins = useMemo(() => (checkinsRemote.data ?? []).map((entry) => ({
@@ -329,6 +354,19 @@ function App() {
 
         {view === 'home' && (
           <div className="fit-content hv">
+            {pendingInvite && <GroupInvitePrompt
+              key={`${pendingInvite.code || 'invalid'}:${user?.id || 'guest'}`}
+              invite={pendingInvite} user={user} ready={ready} displayName={displayName}
+              onSignIn={() => { setView('profile'); window.scrollTo({ top: 0 }) }}
+              onDismiss={dismissInvite} onJoined={onInviteJoined}
+            />}
+            {myJoinedGroup && !myJoinedGroup.dismissed && <section className="gl-invite gl-link-prompt" role="status">
+              <b>{myJoinedGroup.alreadyMember ? 'คุณเป็นสมาชิกกลุ่มนี้อยู่แล้ว' : 'เข้าร่วมกลุ่มสำเร็จ!'}</b>
+              <div className="gl-actions">
+                <button type="button" className="gl-btn gl-link-primary" onClick={() => document.getElementById('monthly-group-challenge')?.scrollIntoView({ block: 'start' })}>ดูอันดับกลุ่ม</button>
+                <button type="button" className="gl-btn gl-btn-ghost" onClick={() => setJoinedGroup((current) => ({ ...current, dismissed: true }))}>ปิด</button>
+              </div>
+            </section>}
             <header className="hv-top">
               <MyAvatar className="hv-avatar" />
             </header>
@@ -460,12 +498,12 @@ function App() {
             </section>
 
             <div className="fit-home-grid">
-              <section className="fit-challenge-card" aria-label="กระดานผู้นำประจำเดือน">
+              <section className="fit-challenge-card" id="monthly-group-challenge" aria-label="กระดานผู้นำประจำเดือน">
                 <header className="fit-card-heading">
                   <div><div className="fit-eyebrow">MONTHLY GYM CHALLENGE</div><h2>Top 3 นักเข้ายิม</h2></div>
                   <span>เช็คอิน +20 PTS</span>
                 </header>
-                <GroupLeaderboard user={user} ready={ready} refreshToken={leaderboardTick} onRequestSignIn={() => setView('profile')} />
+                <GroupLeaderboard key={`${user?.id || "guest"}:${myJoinedGroup?.id || ""}`} initialGroupId={myJoinedGroup?.id || null} user={user} ready={ready} refreshToken={leaderboardTick} onRequestSignIn={() => setView('profile')} />
               </section>
 
 
