@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import {
   Activity, Check, ChevronDown, Clock3, Dumbbell, Flame,
-  LocateFixed, MapPin, Search, UserRound, X,
+  LocateFixed, MapPin, UserRound, X,
 } from 'lucide-react'
 import GroupLeaderboard from './components/GroupLeaderboard'
 import GroupInvitePrompt from './components/GroupInvitePrompt'
+import GymBranchSheet from './components/GymBranchSheet'
+import WorkoutCalendar from './components/WorkoutCalendar'
 import { captureInviteLink, clearPendingInvite } from './lib/groupInviteLink'
 import { TabBar } from './components/ui/tab-bar'
 import { useProfile } from './lib/ProfileProvider.jsx'
@@ -32,7 +34,6 @@ import './secondary-light.css'
 const ProfileGlassToggle = lazy(() => import('./components/ProfileGlassToggle'))
 
 const FEEDBACK_KEY = 'fitcheck-feedback-v1'
-const SUGGESTIONS_KEY = 'fitcheck-gym-suggestions-v1'
 
 const gyms = [
   { id: 'ff-centralworld', name: 'Fitness First — CentralWorld', brand: 'Fitness First', address: 'ชั้น 3 CentralWorld, ราชประสงค์', lat: 13.7466, lng: 100.5393 },
@@ -170,6 +171,7 @@ function App({ initialInvite = null }) {
   const [leaderboardTick, setLeaderboardTick] = useState(0)
   const [selectedGymId, setSelectedGymId] = useState(null)
   const [gymFiltersOpen, setGymFiltersOpen] = useState(false)
+  const [initialAdd, setInitialAdd] = useState(false)
   const [confirmGym, setConfirmGym] = useState(null)
   const [search, setSearch] = useState('')
   const [brand, setBrand] = useState('ทั้งหมด')
@@ -220,7 +222,7 @@ function App({ initialInvite = null }) {
 
   const filteredGyms = useMemo(() => gyms
     .filter((gym) => (brand === 'ทั้งหมด' || gym.brand === brand)
-      && `${gym.name} ${gym.address}`.toLowerCase().includes(search.trim().toLowerCase()))
+      && search.normalize('NFKC').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean).every(term=>`${gym.name} ${gym.address} ${gym.brand}`.normalize('NFKC').toLocaleLowerCase().includes(term)))
     .map((gym) => ({
       ...gym,
       distance: position ? distanceBetween(position.lat, position.lng, gym.lat, gym.lng) : null,
@@ -233,10 +235,9 @@ function App({ initialInvite = null }) {
     .filter(Boolean)
   const recentIds = new Set(recentVisible.map((gym) => gym.id))
   const otherVisible = filteredGyms.filter((gym) => !recentIds.has(gym.id))
-  const options = [...recentVisible, ...otherVisible]
 
   function selectGym(gym) {
-    if (!gym) return
+    if (!gym || !gyms.some(item=>item.id===gym.id)) return
     setSelectedGymId(gym.id)
     setGymFiltersOpen(false)
     setSearch('')
@@ -304,7 +305,7 @@ function App({ initialInvite = null }) {
   function submitFooterForm(event) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
-    const key = footerModal === 'feedback' ? FEEDBACK_KEY : SUGGESTIONS_KEY
+    const key = FEEDBACK_KEY
     const submission = {
       id: `${Date.now()}`,
       submittedAt: new Date().toISOString(),
@@ -328,7 +329,7 @@ function App({ initialInvite = null }) {
 
   const footerModalTitle = footerModal === 'feedback'
     ? 'ความคิดเห็นต่อผู้พัฒนา'
-    : footerModal === 'suggestion' ? 'แจ้งเพิ่มสาขายิม' : 'กติกา & การคิดคะแนน'
+    : 'กติกา & การคิดคะแนน'
 
   return (
     <div className={`fit-app ${view === 'home' && theme === 'light' ? 'is-home-light' : ''}`} data-theme={theme}>
@@ -378,82 +379,44 @@ function App({ initialInvite = null }) {
 
               <section className="fit-gym-panel" aria-labelledby="checkin-panel-title">
                 <div className="fit-polish-heading"><span className="fit-eyebrow">READY TO TRAIN</span><h2 id="checkin-panel-title">เช็คอินยิม</h2></div>
-                <label className="fit-gym-selected fit-gym-compact-picker">
-                  <span className="fit-gym-selected-copy" aria-hidden="true">
-                    <span className="fit-gym-icon"><Dumbbell size={18} /></span>
+                <button type="button" className="fit-gym-selected fit-gym-compact-picker fit-gym-sheet-trigger"
+                  aria-haspopup="dialog" aria-expanded={gymFiltersOpen}
+                  aria-controls="gym-branch-sheet"
+                  aria-label={selectedGym ? `เปลี่ยนสาขายิม: ${selectedGym.name}` : 'เลือกสาขายิม'}
+                  aria-describedby="selected-gym-status"
+                  onClick={() => {setInitialAdd(false);setGymFiltersOpen(true)}}>
+                  <span className="fit-gym-selected-copy">
+                    <span className="fit-gym-icon"><Dumbbell size={18} aria-hidden="true" /></span>
                     <span>
-                      <small>สาขาที่เลือก</small>
+                      <small>{selectedGym ? 'สาขาที่เลือก' : 'เลือกสาขายิม'}</small>
                       <b>{selectedGym?.name || 'กรุณาเลือกสาขา'}</b>
                       <small id="selected-gym-status">{selectedGym && position
                         ? formatDistance(distanceBetween(position.lat, position.lng, selectedGym.lat, selectedGym.lng))
-                        : selectedGym ? 'ตรวจตำแหน่งเมื่อยืนยัน' : 'เลือกยิมก่อนเช็คอิน'}</small>
+                        : selectedGym ? 'ตรวจตำแหน่งเมื่อยืนยัน' : 'ค้นหาชื่อหรือกรองตามแบรนด์'}</small>
                     </span>
                   </span>
                   <ChevronDown className="fit-gym-compact-chevron" size={20} aria-hidden="true" />
-                  <select
-                    aria-label="เลือกสาขายิม"
-                    aria-describedby="selected-gym-status"
-                    value={selectedGymId || ''}
-                    onChange={(event) => selectGym(gyms.find((gym) => gym.id === event.target.value))}
-                  >
-                    <option value="" disabled>เลือกสาขายิม...</option>
-                    {selectedGym && !options.some((gym) => gym.id === selectedGym.id) && (
-                      <option value={selectedGym.id} disabled>{selectedGym.name} (สาขาที่เลือก)</option>
-                    )}
-                    {recentVisible.length > 0 && (
-                      <optgroup label={checkins.length ? 'สาขาที่ไปล่าสุด' : 'สาขายอดนิยม'}>
-                        {recentVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
-                      </optgroup>
-                    )}
-                    {otherVisible.length > 0 && (
-                      <optgroup label="สาขาอื่น ๆ">
-                        {otherVisible.map((gym) => <option key={gym.id} value={gym.id}>{gymOptionText(gym)}</option>)}
-                      </optgroup>
-                    )}
-                  </select>
-                </label>
+                </button>
 
-                <div className="fit-gym-combobox fit-gym-native-picker">
-                  <div className="fit-native-gym-actions">
-                    <button type="button" className="fit-native-gym-filter" aria-expanded={gymFiltersOpen}
-                      aria-controls="gym-native-filters" onClick={() => setGymFiltersOpen((open) => !open)}>
-                      <Search size={15} aria-hidden="true" /> ค้นหา / กรอง
-                      {(brand !== 'ทั้งหมด' || search.trim()) && <span>{options.length}/{gyms.length}</span>}
-                      <ChevronDown size={14} aria-hidden="true" />
-                    </button>
-                    <button type="button" className="fit-location" onClick={locateMe} disabled={locating}>
-                      <LocateFixed size={14} aria-hidden="true" /> {locating ? 'กำลังค้นหา…' : 'ค้นหาตำแหน่ง'}
-                    </button>
-                  </div>
-                  {gymFiltersOpen && (
-                    <div className="fit-native-gym-filters" id="gym-native-filters">
-                      <label className="fit-combobox-input">
-                        <Search size={16} aria-hidden="true" />
-                        <input type="search" aria-label="ค้นหาชื่อสาขาหรือที่อยู่"
-                          placeholder="ค้นหาชื่อสาขาหรือที่อยู่..." value={search}
-                          onChange={(event) => setSearch(event.target.value)} />
-                      </label>
-                      <div className="fit-brand-filters" role="group" aria-label="กรองตามแบรนด์ยิม">
-                        {['ทั้งหมด', 'Fitness First', 'Jetts'].map((item) => (
-                          <button key={item} type="button" className={brand === item ? 'active' : ''}
-                            aria-pressed={brand === item} onClick={() => setBrand(item)}>{item}</button>
-                        ))}
-                      </div>
-                      <div className="fit-native-gym-results">
-                        <span role="status">พบ {options.length} สาขา</span>
-                        <button type="button" onClick={() => { setSearch(''); setBrand('ทั้งหมด') }}>ล้างตัวกรอง</button>
-                      </div>
-                    </div>
-                  )}
-                  {options.length === 0 && <p className="fit-empty fit-gym-empty" role="status">ไม่พบสาขาที่ตรงกับคำค้น</p>}
+                <div className="fit-gym-location-row">
+                  <button type="button" className="fit-location" onClick={locateMe} disabled={locating}>
+                    <LocateFixed size={15} aria-hidden="true" /> {locating ? 'กำลังค้นหา…' : 'ค้นหาตำแหน่ง'}
+                  </button>
+                  {position && <small role="status">เรียงสาขาตามระยะทางแล้ว</small>}
                 </div>
+                <GymBranchSheet open={gymFiltersOpen} initialAdd={initialAdd} onClose={() => {setGymFiltersOpen(false);setInitialAdd(false)}}
+                  onSelect={selectGym} selectedGymId={selectedGymId}
+                  recentVisible={recentVisible} otherVisible={otherVisible} brand={brand}
+                  search={search} setBrand={setBrand} setSearch={setSearch}
+                  gymOptionText={gymOptionText} position={position} onLocate={locateMe} locating={locating} locationNotice={notice} recentLabel={checkins.length ? 'สาขาที่ไปล่าสุด' : 'สาขายอดนิยม'} />
                 <div className="fit-checkin-action">
                   {user || !ready ? (
                     <button
                       type="button"
                       className={`fit-primary-checkin ${selectedGym && user ? 'ready' : 'disabled'}`}
                       onClick={() => selectedGym && openConfirm(selectedGym)}
-                      disabled={!selectedGym || !user}
+                      disabled={!selectedGym || !user || !ready || checkingIn}
+                      aria-describedby="fit-checkin-hint"
                     >
                       <Check size={16} /> เช็คอิน <span>+20</span>
                     </button>
@@ -463,7 +426,7 @@ function App({ initialInvite = null }) {
                     </button>
                   )}
                 </div>
-                {ready && !user && <p className="fit-notice" role="status">เข้าสู่ระบบเพื่อเช็คอินและเก็บคะแนนของคุณ</p>}
+                <p id="fit-checkin-hint" className="fit-checkin-hint" role="status">{!ready ? 'กำลังตรวจสอบการเข้าสู่ระบบ…' : !user ? 'เข้าสู่ระบบเพื่อเช็คอินและเก็บคะแนนของคุณ' : !selectedGym ? 'เลือกสาขายิมก่อนจึงจะเช็คอินได้' : checkingIn ? 'กำลังตรวจสอบตำแหน่งและเช็คอิน…' : locating ? 'กำลังค้นหาตำแหน่ง…' : 'เมื่อยืนยัน ระบบจะขอตำแหน่งล่าสุดและตรวจระยะฝั่งเซิร์ฟเวอร์'}</p>
                 {notice && <p className="fit-notice" role="status">{notice}</p>}
               </section>
 
@@ -523,7 +486,7 @@ function App({ initialInvite = null }) {
             <footer className="fit-footer" aria-label="ข้อมูลเพิ่มเติม">
               <button type="button" onClick={() => openFooterModal('feedback')}>ความคิดเห็นต่อผู้พัฒนา</button>
               <button type="button" onClick={() => openFooterModal('rules')}>กติกา &amp; การคิดคะแนน</button>
-              <button type="button" onClick={() => openFooterModal('suggestion')}>แจ้งเพิ่มสาขายิม</button>
+              <button type="button" onClick={() => {setInitialAdd(true);setGymFiltersOpen(true)}}>แจ้งเพิ่มสาขายิม</button>
             </footer>
           </div>
         )}
@@ -533,12 +496,14 @@ function App({ initialInvite = null }) {
             <div className="fit-eyebrow"><span /> CHECK-IN LOG</div>
             <h1>กิจกรรมของฉัน</h1>
             <p>ประวัติการเช็คอินและคะแนนที่ได้รับ</p>
+            <WorkoutCalendar checkins={checkins} historyStatus={checkinsRemote.status} ready={ready} signedIn={Boolean(user)} />
+            <h2 className="fit-activity-history-title">ประวัติเช็คอิน</h2>
             {checkins.length ? (
               <div className="fit-history-list">
                 {checkins.map((entry) => (
                   <article className="fit-history-row" key={entry.id}>
                     <span className="fit-gym-icon"><Clock3 size={17} /></span>
-                    <span><b>{entry.gymName}</b><small>{new Date(entry.timestamp).toLocaleString('th-TH')}{entry.bonusPoints > 0 ? ` · โบนัสสตรีค +${entry.bonusPoints}` : ''}</small></span>
+                    <span><b>{entry.gymName}</b><small>{new Date(entry.timestamp).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}{entry.bonusPoints > 0 ? ` · โบนัสสตรีค +${entry.bonusPoints}` : ''}</small></span>
                     <strong>+{entry.points + entry.bonusPoints} PTS</strong>
                   </article>
                 ))}
@@ -607,21 +572,10 @@ function App({ initialInvite = null }) {
               </div>
             ) : (
               <form className="fit-footer-form" onSubmit={submitFooterForm}>
-                {footerModal === 'feedback' ? (
-                  <>
-                    <p>มีไอเดียหรือข้อเสนอแนะ? บอกเราได้เลย</p>
-                    <label>หัวข้อ<input name="subject" required maxLength={100} placeholder="เรื่องที่อยากแนะนำ" /></label>
-                    <label>ความคิดเห็น<textarea name="message" required rows={4} maxLength={1000} placeholder="เขียนความคิดเห็นของคุณ…" /></label>
-                    <label>อีเมล (ไม่บังคับ)<input name="email" type="email" placeholder="you@example.com" /></label>
-                  </>
-                ) : (
-                  <>
-                    <p>แนะนำสาขาที่ยังไม่มีในรายการ</p>
-                    <label>ชื่อยิม / สาขา<input name="branch" required maxLength={120} placeholder="เช่น Fitness First — สาขา…" /></label>
-                    <label>ที่อยู่หรือย่าน<input name="location" required maxLength={200} placeholder="ระบุที่อยู่หรือย่าน" /></label>
-                    <label>รายละเอียดเพิ่มเติม<textarea name="details" rows={3} maxLength={500} placeholder="ข้อมูลเพิ่มเติม (ไม่บังคับ)" /></label>
-                  </>
-                )}
+                <p>มีไอเดียหรือข้อเสนอแนะ? บอกเราได้เลย</p>
+                <label>หัวข้อ<input name="subject" required maxLength={100} placeholder="เรื่องที่อยากแนะนำ" /></label>
+                <label>ความคิดเห็น<textarea name="message" required rows={4} maxLength={1000} placeholder="เขียนความคิดเห็นของคุณ…" /></label>
+                <label>อีเมล (ไม่บังคับ)<input name="email" type="email" placeholder="you@example.com" /></label>
                 <button type="submit" className="fit-footer-submit">บันทึกข้อมูล</button>
               </form>
             )}

@@ -14,6 +14,7 @@ import './gym-guide-photos.css'
 import './guide-detail.css'
 import './card-depth.css'
 import './fit-polish-preview.css'
+import './dark-neon.css'
 import './guide-detail.js'
 
 const initialInvite = captureInviteLink()
