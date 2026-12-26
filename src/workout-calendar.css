@@ -1,0 +1,165 @@
+.fit-workout-calendar {
+  --fwc-accent: #b4ff39;
+  --fwc-ink: #1a260b;
+  --fwc-line: var(--polish-line, #3c5146);
+  --fwc-text: var(--polish-text, #f1f6f2);
+  --fwc-muted: var(--polish-muted, #a9bcb1);
+  --fwc-card: var(--polish-surface, #1e2d28);
+  --fwc-field: var(--polish-field, #11201a);
+  --fwc-warn: var(--polish-warn, #e9cb87);
+  box-sizing: border-box;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  padding: clamp(8px, 2.8vw, 23px);
+  margin: 0 auto 18px;
+  color: var(--fwc-text);
+  background: var(--fwc-card);
+  border: 1px solid var(--fwc-line);
+  border-radius: 22px;
+}
+[data-theme='light'] .fit-workout-calendar {
+  --fwc-accent: var(--polish-accent, #326b1b);
+  --fwc-ink: #fff;
+  --fwc-line: var(--polish-line, #ccd8cf);
+  --fwc-text: var(--polish-text, #172a20);
+  --fwc-muted: var(--polish-muted, #53665b);
+  --fwc-card: var(--polish-surface, #fff);
+  --fwc-field: var(--polish-field, #f6f8f3);
+  --fwc-warn: var(--polish-warn, #88521a);
+}
+.fit-workout-calendar h2,
+.fit-workout-calendar h3 { color: var(--fwc-text); margin: 0; line-height: 1.35; font-weight: 750; }
+.fit-workout-calendar h2 { font-size: clamp(1.1rem, 2.8vw, 1.45rem); }
+.fit-workout-calendar h3 { font-size: 1rem; }
+.fwc-intro, .fwc-month-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fwc-intro { min-height: 44px; }
+.fwc-kicker { display: flex; align-items:center;gap:6px; margin-bottom: 3px; color: var(--fwc-accent); font-size: .65rem; font-weight: 800; letter-spacing: .105em; }
+.fwc-summary { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(3px, 1.4vw, 9px); margin: 12px 0 0; }
+.fwc-summary > div { display: flex; flex-direction: column-reverse; justify-content: end; min-width: 0; padding: 9px clamp(4px, 1.25vw, 12px); border-radius: 10px; background: var(--fwc-field); border: 1px solid var(--fwc-line); }
+.fwc-summary dt { color: var(--fwc-muted); margin: 1px 0 0; font-size: .75rem; line-height: 1.35; }
+.fwc-summary dd { margin: 0; color: var(--fwc-text); font-size: clamp(1rem, 2.2vw, 1.3rem); line-height: 1.2; font-weight: 780; font-variant-numeric: tabular-nums; }
+.fwc-summary small { font-weight: 500; font-size: .72rem; }
+.fwc-caption, .fwc-legend { color: var(--fwc-muted); font-size: .73rem; line-height: 1.45; }
+.fwc-caption { margin: 6px 0 9px; }
+.fwc-state, .fwc-warning, .fwc-detail p { margin: 8px 0; color: var(--fwc-muted); font-size: .86rem; line-height: 1.5; }
+.fwc-warning { color: var(--fwc-warn); border-left: 2px solid currentColor; padding-inline-start: 8px; }
+.fwc-month-bar { min-height: 44px; margin: 6px 0 2px; }
+.fwc-month-bar h3 { text-align: center; }
+.fit-workout-calendar :is(.fwc-month-bar button, .fwc-today-button, .fwc-day) {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--fwc-line);
+  border-radius: 10px;
+  padding: 0;
+  color: var(--fwc-text);
+  background: var(--fwc-field);
+  font: inherit;
+  cursor: pointer;
+}
+.fwc-month-bar button { min-width: 44px; }
+.fit-workout-calendar .fwc-today-button { min-width: 52px; padding-inline: 8px; font-size: .8rem; }
+.fit-workout-calendar button:focus-visible { outline: 2px solid var(--fwc-accent); outline-offset: 2px; position: relative; z-index: 1; }
+.fit-workout-calendar button:disabled { opacity: .42; cursor: default; }
+.fwc-weekdays, .fwc-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(2px, .8vw, 6px); }
+.fwc-weekdays { padding: 7px 0; text-align: center; color: var(--fwc-muted); font-size: .72rem; }
+.fit-workout-calendar .fwc-day {
+  min-width: 0;
+  min-height: clamp(44px, 6vw, 52px);
+  gap: 0;
+  grid-template-rows: 29px;
+  align-content: center;
+  font-size: .9rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.fwc-day span { display: grid; place-items: center; width: 27px; height: 27px; }
+.fwc-day[aria-current='date'] span { outline: 1.5px solid var(--fwc-text); outline-offset: 2px; border-radius: 50%; }
+.fit-workout-calendar .fwc-day:is([data-coverage='unknown'], [data-coverage='partial']):not([data-active='true']):not([aria-pressed='true']) { border-style: dashed; color: var(--fwc-muted); }
+.fit-workout-calendar .fwc-day[data-coverage='future'] { color: var(--fwc-muted); }
+.fit-workout-calendar .fwc-day[aria-pressed='true'] { border: 2px solid var(--fwc-accent); background: var(--fwc-card); color: var(--fwc-text); font-weight: 800; }
+.fwc-day[data-active='true'] span { color:var(--fwc-ink);background:var(--fwc-accent);border-radius:50%;font-weight:800 }
+.fwc-marker { display:none }
+.fwc-legend i { display: block; width: 9px; height: 9px; border-radius: 50%; }
+.fwc-legend .fwc-legend-active { background: var(--fwc-accent); }
+.fwc-legend { display: flex; flex-wrap: wrap; gap: 5px 11px; margin-top: 9px; }
+.fwc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.fwc-legend .fwc-legend-today { width: 10px; height: 10px; border: 1px solid currentColor; }
+.fwc-legend .fwc-legend-selected { width: 10px;height:10px;border:1.5px solid var(--fwc-accent);border-radius:2px }
+.fwc-legend .fwc-legend-unknown { width: 9px; height: 9px; border: 1px dashed currentColor; border-radius: 2px; }
+.fwc-detail { margin-top: 13px; min-width: 0; border-top: 1px solid var(--fwc-line); padding-top: 11px; }
+.fwc-detail p:last-child { margin-bottom: 0; }
+.fwc-checkin-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.fwc-checkin-list li { display: grid; grid-template-columns:minmax(0,1fr) auto;gap:3px 8px; min-height: 44px;align-items:center; padding: 8px 0; color: var(--fwc-text); font-size: .88rem; }
+.fwc-checkin-list li + li { border-top: 1px solid var(--fwc-line); }
+.fwc-checkin-list b { min-width: 0; overflow-wrap: anywhere; grid-column:1;grid-row:1 }
+.fwc-checkin-list time { color: var(--fwc-muted); white-space: nowrap;grid-column:1;grid-row:2 }
+.fwc-points{color:var(--fwc-accent);grid-column:2;grid-row:1 / span 2;white-space:nowrap;font-size:.85rem}
+:root .fit-app[data-theme='dark'] .fit-workout-calendar {
+  box-shadow:var(--neon-shadow,0 12px 32px rgba(0,0,0,.32));backdrop-filter:blur(16px)
+}
+@container (min-width: 560px) {
+  .fwc-summary { margin-top: 16px; }
+  .fwc-summary > div { padding-block: 11px; }
+  .fwc-detail { margin-top: 16px; padding-top: 13px; }
+}
+@media (hover: hover) {
+  .fit-workout-calendar :is(.fwc-month-bar button, .fwc-today-button, .fwc-day):not(:disabled):not([aria-pressed='true']):hover { border-color: var(--fwc-accent); }
+}
+
+/* Premium calendar: a single compact summary and an open grid; only status
+   elements draw a shape. Keep 44px row height and the keyboard focus ring. */
+.fit-workout-calendar .fwc-summary {
+  gap:0;padding:8px 0;margin:12px 0 0;
+  border-top:1px solid var(--fwc-line);border-bottom:1px solid var(--fwc-line);
+}
+.fit-workout-calendar .fwc-summary > div {
+  background:transparent;border:0;border-radius:0;
+  padding:4px 8px;align-items:flex-start;
+}
+.fit-workout-calendar .fwc-summary > div + div {border-left:1px solid var(--fwc-line)}
+.fit-workout-calendar .fwc-summary dd {font-size:clamp(1.25rem,3vw,1.55rem);font-weight:750}
+.fit-workout-calendar .fwc-month-grid {gap:2px}
+.fit-workout-calendar .fwc-day {border:1px solid transparent;background:transparent;min-height:44px;box-shadow:none}
+.fit-workout-calendar .fwc-day span {width:30px;height:30px}
+.fit-workout-calendar .fwc-day[aria-pressed='true'] {border:1.5px solid var(--fwc-accent);background:transparent}
+.fit-workout-calendar .fwc-day[aria-pressed='true'][data-coverage='unknown'] {border-style:solid}
+.fit-workout-calendar .fwc-day[data-coverage='future'] {opacity:.62}
+.fit-workout-calendar .fwc-day[aria-pressed='true'][data-coverage='future'] {opacity:1}
+.fit-workout-calendar .fwc-detail {
+  background:var(--fwc-field);padding:12px;margin-top:12px;
+  border:1px solid var(--fwc-line);border-radius:14px;
+  scroll-margin-block:78px 90px;
+}
+.fit-workout-calendar .fwc-detail > h3 {font-size:.9rem}
+@media(max-width:360px){.fit-workout-calendar .fwc-summary > div{padding:4px 5px}}
+
+/* Override the shared calendar-control style for day cells only. */
+:root .fit-app .fit-workout-calendar .fwc-day {
+  border:1px solid transparent;
+  background:transparent;
+}
+:root .fit-app .fit-workout-calendar .fwc-day:is([data-coverage='unknown'],[data-coverage='partial']):not([data-active='true']):not([aria-pressed='true']) {
+  border:1px dashed var(--fwc-line);
+}
+:root .fit-app .fit-workout-calendar .fwc-day[aria-pressed='true'] {
+  border:1.5px solid var(--fwc-accent);
+  background:transparent;
+}
+@media(hover:hover){
+  :root .fit-app .fit-workout-calendar .fwc-day:not([aria-pressed='true']):hover {border-color:var(--fwc-line)}
+}
+
+/* Three independent cues that can coexist: filled green disk, today ring,
+   selected amber rounded rectangle. Use a darker amber on light surfaces. */
+.fit-workout-calendar {--fwc-selection:#f6d35f}
+.fit-app[data-theme="light"] .fit-workout-calendar {--fwc-selection:#986700}
+:root .fit-app .fit-workout-calendar .fwc-day[aria-pressed="true"] {
+  border-color:var(--fwc-selection);border-width:2px;border-radius:8px;
+}
+.fit-workout-calendar .fwc-legend .fwc-legend-selected {
+  border-color:var(--fwc-selection);border-radius:2px;
+}

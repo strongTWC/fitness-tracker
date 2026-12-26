@@ -1,0 +1,107 @@
+/* Dark Neon V2: distinct actions and status, dark matte glass, soft depth.
+   Dark only: the existing Light Sage theme stays intact. */
+html:has(.fit-app[data-theme="dark"]),
+html:has(.fit-app[data-theme="dark"]) body { background:#09090b }
+:root .fit-app[data-theme="dark"] {
+  --polish-bg:#09090b;
+  --polish-surface:rgba(20,19,24,.91);
+  --polish-surface-2:rgba(25,24,29,.97);
+  --polish-line:#2c2a31;
+  --polish-text:#f1eef7;
+  --polish-muted:#b0acb9;
+  --polish-accent:#b4ff39;
+  --polish-button:#b4ff39;
+  --polish-on:#101508;
+  --polish-field:#19181e;
+  --polish-track:#302e36;
+  --polish-warn:#f5c17e;
+  --neon-shadow:0 12px 32px rgba(0,0,0,.32),0 2px 8px rgba(0,0,0,.2);
+  --neon-glow:0 5px 20px rgba(180,255,57,.12);
+  background:var(--polish-bg);
+  color-scheme:dark;
+}
+:root .fit-app[data-theme="dark"]::before {
+  background:
+    radial-gradient(ellipse 72% 47% at 90% 45%,rgba(113,169,27,.12),transparent 77%),
+    radial-gradient(ellipse 62% 30% at 4% 5%,rgba(86,64,118,.14),transparent 84%),
+    linear-gradient(145deg,#0b0a0e 0%,#09090b 56%,#080908 100%);
+}
+:root .fit-app[data-theme="dark"] :is(.hv-activity,.mgp-card,.hv-list,.fit-challenge-card,.fit-gym-panel,.hv-guide,.fit-profile-card,.fit-account-panel,.fit-backup-panel,.gg-picker-card,.fit-history-row,.gl-invite) {
+  background:var(--polish-surface);
+  border-color:var(--polish-line);
+  box-shadow:var(--neon-shadow);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+:root .fit-app[data-theme="dark"] .fit-topbar {
+  background:rgba(14,13,18,.94);
+  border-color:var(--polish-line);
+}
+:root .fit-app[data-theme="dark"] .fit-gym-selected {
+  background:var(--polish-field);
+  border-color:var(--polish-line);
+}
+:root .fit-app[data-theme="dark"] :is(.fit-primary-checkin.ready,.mgp-presets button.active,.mgp-custom button[type="submit"],.gg-chips button.is-active,.fit-brand-filters button.active,.gl-invite .gl-btn.gl-link-primary) {
+  background:var(--polish-button);color:var(--polish-on);
+  border-color:transparent;box-shadow:var(--neon-glow);
+}
+:root .fit-app[data-theme="dark"] :is(.fit-primary-checkin.ready,.gl-invite .gl-btn.gl-link-primary):not(:disabled):active {
+  background:#91d822;opacity:1;box-shadow:none;
+}
+:root .fit-app[data-theme="dark"] .fit-primary-checkin.disabled {
+  background:#282c2d;color:#a0a8a1;border-color:#383e3a;box-shadow:none;
+}
+:root .fit-app[data-theme="dark"] :is(.fit-gym-icon,.hv-check-muted) {background:#232c1e;color:var(--polish-accent)}
+:root .fit-app[data-theme="dark"] .hv-check {background:var(--polish-button);color:var(--polish-on)}
+:root .fit-app[data-theme="dark"] .mgp-fill {background:var(--polish-button);box-shadow:var(--neon-glow)}
+:root .fit-app[data-theme="dark"] .fit-glass-toggle {background:var(--polish-surface);border-color:var(--polish-line)}
+:root .fit-app[data-theme="dark"] .tbb {
+  --tbb-bg:rgba(19,18,24,.98);--tbb-edge:#302e35;
+  --tbb-accent:#b4ff39;--tbb-text:#a9a5b1;--tbb-text-on:#f1eef7;
+  --tbb-on-accent:#101508;--tbb-label-glow:transparent;
+}
+:root .fit-app[data-theme="dark"] .tbb-bg {box-shadow:0 -8px 24px rgba(0,0,0,.35),inset 0 1px 0 var(--tbb-edge)}
+:root .fit-app[data-theme="dark"] .fit-nav-link.active {background:rgba(180,255,57,.12);color:var(--polish-accent);border:1px solid rgba(180,255,57,.35)}
+:root .fit-app[data-theme="dark"] .fit-nav-link:not(.active) {border:1px solid transparent}
+:root .fit-app[data-theme="dark"] :is(button,a[href],input,select,summary):focus-visible {
+  outline:2px solid var(--polish-accent);outline-offset:3px;
+}
+:root .fit-app .fit-gym-sheet-trigger {
+  width:100%;font:inherit;text-align:left;min-height:82px;
+  padding:12px 34px 12px 12px;overflow:hidden;
+}
+:root .fit-app .fit-gym-sheet-trigger .fit-gym-selected-copy {min-width:0;white-space:normal}
+:root .fit-app .fit-gym-sheet-trigger .fit-gym-selected-copy b {overflow-wrap:anywhere}
+:root .fit-app .fit-gym-sheet-trigger .fit-gym-compact-chevron {top:50%;right:12px;transform:translateY(-50%);transition:transform .16s ease}
+:root .fit-app .fit-gym-sheet-trigger[aria-expanded="true"] {
+  border-color:var(--polish-accent);box-shadow:0 0 0 1px var(--polish-accent);
+}
+:root .fit-app .fit-gym-sheet-trigger[aria-expanded="true"] .fit-gym-compact-chevron {transform:translateY(-50%) rotate(180deg)}
+:root .fit-app .fit-gym-sheet-trigger:focus-within:not(:focus-visible) {outline:none}
+:root .fit-app .fit-gym-sheet-trigger:focus-visible {outline:2px solid var(--polish-accent);outline-offset:3px}
+:root .fit-app .fit-gym-location-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
+:root .fit-app .fit-gym-location-row .fit-location {display:inline-flex;align-items:center;gap:6px;min-height:44px;flex-shrink:0;font-size:13px;padding:8px 12px}
+:root .fit-app .fit-gym-location-row small {color:var(--polish-muted);font-size:12px}
+:root .fit-app .fit-activity-history-title {margin:22px 0 10px;font-size:16px;color:var(--polish-text)}
+@media(prefers-reduced-motion:reduce){:root .fit-app .fit-gym-sheet-trigger .fit-gym-compact-chevron{transition:none}}
+
+/* Charcoal glass inspired by the reference; active states use lime, not a green cast. */
+:root .fit-app[data-theme="dark"] :is(.fit-history-row,.hv-guide .gg-tile,.gl-notice,.gl-manage,.lb-base,.lb-avatar,.lb-initial,.lb-rank-badge) {
+  border-color:var(--polish-line);
+}
+:root .fit-app[data-theme="dark"] .fit-gym-selected .fit-gym-icon {
+  background:#25232b;color:var(--polish-accent)
+}
+
+/* Glass V2.2: preserve charcoal tone while letting the ambient BG show through. */
+:root .fit-app[data-theme="dark"] {
+  --polish-surface:rgba(20,19,24,.60);
+}
+:root .fit-app[data-theme="dark"]::before {
+  background:radial-gradient(ellipse 80% 48% at 2% 8%,rgba(0,117,79,.40),transparent 77%),
+    radial-gradient(ellipse 80% 55% at 96% 40%,rgba(19,54,100,.34),transparent 79%),
+    radial-gradient(ellipse 65% 40% at 48% 84%,rgba(81,55,109,.12),transparent 76%),
+    linear-gradient(145deg,#0b0a0e 0%,#09090b 56%,#080908 100%);
+}
+
+.fit-app .fit-checkin-hint{margin:8px 2px 0;font-size:.82rem;line-height:1.5;color:var(--polish-muted,#a9bcb1)}
