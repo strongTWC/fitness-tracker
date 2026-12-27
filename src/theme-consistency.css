@@ -1,0 +1,97 @@
+/* Shared theme tokens for secondary surfaces, dialogs, form fields and buttons.
+   Preserve the existing ambient background and use the same matte glass in each view. */
+:root .fit-app :is(.fit-footer-modal,.fit-confirm-modal,.gl-sheet,.gg-focus-dialog,.gg-focus-preview) {
+  background:var(--polish-surface-2); color:var(--polish-text);
+  border:1px solid var(--polish-line);border-radius:20px;
+  box-shadow:0 18px 60px rgba(0,0,0,.27);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+}
+:root .fit-app[data-theme=dark] :is(.fit-footer-modal,.fit-confirm-modal,.gl-sheet,.gg-focus-dialog,.gg-focus-preview) {
+  background:rgba(20,19,24,.83);
+}
+:root .fit-app :is(.fit-footer-backdrop,.fit-confirm-backdrop) {background:rgba(4,7,11,.52);backdrop-filter:blur(3px)}
+:root .fit-app :is(.fit-footer-modal,.fit-confirm-modal) {max-height:calc(100dvh - 36px);overflow:auto}
+:root .fit-app :is(.fit-footer-modal h2,.fit-confirm-modal h2) {color:var(--polish-text);line-height:1.4}
+:root .fit-app .fit-footer-modal h2 {padding-right:32px}
+:root .fit-app :is(.fit-footer-form p,.fit-footer-form label,.fit-rules-content p,.fit-rules-content small,.fit-confirm-modal p,.fit-form-notice) {color:var(--polish-muted)}
+:root .fit-app :is(.fit-footer-form input,.fit-footer-form textarea,.fit-profile-editor input,.gl-invite-link) {
+  background:var(--polish-field);color:var(--polish-text);border:1px solid var(--polish-line);border-radius:12px;min-height:44px;font:inherit;font-size:16px;padding:10px 12px;box-sizing:border-box
+}
+:root .fit-app .fit-footer-form textarea {resize:vertical;min-height:96px}
+:root .fit-app textarea::placeholder {color:var(--polish-muted)}
+:root .fit-app :is(.fit-footer-close,.fit-confirm-cancel,.fit-backup-button,.gg-focus-icon,.gg-focus-open) {
+  background:var(--polish-field);color:var(--polish-text);border:1px solid var(--polish-line);min-height:44px;border-radius:12px
+}
+:root .fit-app .fit-footer-close {width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+:root .fit-app :is(.fit-footer-submit,.fit-confirm-submit,.gl-primary,.gl-form button[type=submit],.fit-account-button:not(.secondary)) {
+  background:var(--polish-button);color:var(--polish-on);border:1px solid transparent;border-radius:12px;min-height:44px;font-weight:700
+}
+:root .fit-app :is(.fit-footer-submit,.fit-confirm-submit,.gl-primary,.gl-form button[type=submit]):not(:disabled):active {filter:brightness(.88)}
+:root .fit-app :is(.fit-rules-content>div,.fit-confirm-icon) {background:var(--polish-surface);border-color:var(--polish-line);color:var(--polish-text)}
+:root .fit-app :is(.fit-rules-content>div b,.fit-confirm-icon svg) {color:var(--polish-accent)}
+:root .fit-app :is(textarea, .gl-group-option):focus-visible {outline:2px solid var(--polish-accent);outline-offset:2px}
+:root .fit-app .gl-empty {border-color:var(--polish-line);color:var(--polish-muted)}
+:root .fit-app .gl-empty b {color:var(--polish-text)}
+:root .fit-app :is(.gl-empty>svg,.gl-sheet-header small) {color:var(--polish-accent)}
+:root .fit-app :is(.gl-form label,.gl-form>span,.gl-loading,.gl-sheet-foot,.gl-sheet-form>small,.gl-sheet-form>p) {color:var(--polish-muted)}
+:root .fit-app :is(.gl-error,.gl-notice-error) {color:var(--polish-warn)}
+:root .fit-app .gl-notice-error {background:var(--polish-surface-2);border:1px solid var(--polish-warn)}
+:root .fit-app .gg-focus-full {
+  --gg-surface:var(--polish-surface);--gg-raised:var(--polish-surface-2);
+  --gg-outline:var(--polish-line);--gg-text:var(--polish-text);--gg-muted:var(--polish-muted);
+  --gg-accent:var(--polish-accent);--gg-accent-text:var(--polish-accent);--gg-selected:var(--polish-field);
+}
+:root .fit-app .gg-focus-full .gg-chips button.is-active {background:var(--polish-button);color:var(--polish-on);border-color:transparent}
+:root .fit-app :is(.gg-focus-sidebar,.gg-focus-dose,.gg-focus-anatomy,.gg-focus-accordion,.gg-focus-photo) {backdrop-filter:blur(14px)}
+:root .fit-app .gg-focus-dialog::backdrop,:root .fit-app .gg-focus-preview::backdrop,.gl-sheet::backdrop {background:rgba(4,7,11,.58);backdrop-filter:blur(3px)}
+/* Smart group switcher: member-only list, no per-group extra requests. */
+.gl-smart-toolbar {padding:10px;border:1px solid var(--polish-line);background:var(--polish-surface);border-radius:16px;gap:6px;justify-content:space-between;backdrop-filter:blur(15px)}
+.gl-current-group {display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.gl-group-icon {display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid var(--polish-line);background:var(--polish-field);color:var(--polish-accent);border-radius:12px}
+.gl-group-copy {min-width:0;display:grid;gap:2px;text-align:left}
+.gl-group-copy b {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.gl-group-copy small {font-size:11px;color:var(--polish-muted)}
+:root .fit-app .gl-switch {padding:0 9px;color:var(--polish-accent);white-space:nowrap}
+.gl-sheet {padding:0;margin:auto;max-width:min(94vw,480px);width:100%;max-height:88dvh;overflow:auto;overscroll-behavior:contain;font:inherit}
+.gl-sheet-body {display:grid;gap:14px;padding:20px}
+.gl-sheet-handle {width:42px;height:4px;background:var(--polish-muted);opacity:.55;border-radius:8px;justify-self:center}
+.gl-sheet-header {display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gl-sheet-header h3 {margin:4px 0;font-size:23px;color:var(--polish-text)}
+.gl-sheet-header small {font-size:11px;font-weight:700;letter-spacing:.09em}
+.gl-sheet-header p,.gl-sheet-foot,.gl-sheet-form p {margin:0;font-size:12px;line-height:1.5}
+.gl-sheet-header p {color:var(--polish-muted)}
+:root .fit-app .gl-sheet-close {width:44px;padding:0;flex:none}
+.gl-sheet-list {display:grid;gap:8px}
+.gl-group-option {display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;background:var(--polish-surface);border:1px solid var(--polish-line);border-radius:14px;color:var(--polish-text);font:inherit;cursor:pointer}
+.gl-group-option .gl-group-copy {flex:1}
+.gl-group-option[aria-pressed=true] {border-color:var(--polish-accent);background:var(--polish-field);box-shadow:inset 0 0 0 1px var(--polish-accent)}
+.gl-group-option[aria-pressed=true]>svg {color:var(--polish-accent);flex:none}
+.gl-sheet-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gl-sheet-form {display:grid;gap:8px;padding:12px;border:1px solid var(--polish-line);border-radius:14px;background:var(--polish-surface)}
+.gl-sheet-foot {text-align:center}
+@media(max-width:767px) {
+  :root .fit-app .gl-sheet {width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  :root .fit-app .gg-focus-dialog {border-radius:20px 20px 0 0}
+  .gl-sheet-body {padding:16px}
+}
+@media(max-width:360px) {.gl-current-group .gl-group-icon {display:none}.gl-sheet-actions .gl-btn {padding:0 6px}}
+:root .fit-app .fit-rules-content>div b {white-space:nowrap;flex-shrink:0}
+:root .fit-app .fit-rules-content>div span {text-align:right}
+:root .fit-app .gl-smart-toolbar .gl-switch {color:var(--polish-accent)}
+:root .fit-app :is(.lb-row-pts,.lb-row-avatar,.lb-me .lb-slot-name,.lb-row.lb-me .lb-row-name) {color:var(--polish-accent)}
+:root .fit-app .lb-row-avatar {background:var(--polish-field);border-color:var(--polish-line)}
+:root .fit-app .lb-row.lb-me {background:var(--polish-surface);border:1px solid var(--polish-line)}
+:root .fit-app .lb-slot-1 .lb-rank-badge {background:var(--polish-button);color:var(--polish-on);border-color:var(--polish-line)}
+:root .fit-app .lb-slot-1 .lb-avatar {border-color:var(--polish-accent)}
+:root .fit-app .fit-ratio-chip {background:var(--polish-field);color:var(--polish-text);border-color:var(--polish-line);min-height:44px}
+:root .fit-app .fit-ratio-chip.active {background:var(--polish-button);color:var(--polish-on);border-color:transparent}
+:root .fit-app :is(.fit-account-error,.fit-profile-status[role=alert]) {color:var(--polish-warn)}
+/* Modal glass stays translucent but light dialogs must remain legible over the dimmed page. */
+:root .fit-app[data-theme=light] :is(.fit-footer-modal,.fit-confirm-modal,.gl-sheet,.gg-focus-dialog,.gg-focus-preview) {
+  background:rgba(247,250,245,.93);
+}
+:root .fit-app[data-theme=light] :is(.fit-footer-backdrop,.fit-confirm-backdrop) {background:rgba(17,34,26,.28)}
+:root .fit-app[data-theme=light] :is(.gl-sheet,.gg-focus-dialog,.gg-focus-preview)::backdrop {background:rgba(17,34,26,.28)}
+.gl-board-update {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--polish-line);padding-top:9px}
+:root .fit-app .gl-board-update .gl-updated {text-align:left;line-height:1.6;color:var(--polish-muted);flex:1}
+:root .fit-app .gl-board-update .gl-refresh {color:var(--polish-accent);padding:0 10px}

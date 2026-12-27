@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Copy, KeyRound, Link2, Loader2, LogIn, Plus, RefreshCw, Users } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Check, ChevronDown, Copy, KeyRound, Link2, Loader2, LogIn, Plus, RefreshCw, Users, X } from 'lucide-react'
 import TopThreeChallenge from './TopThreeChallenge'
 import { useProfile } from '../lib/ProfileProvider.jsx'
 import { leaderboardPlayers } from '../lib/leaderboardPlayers.js'
@@ -8,6 +8,7 @@ import {
   joinGroupByCode, rotateGroupInvite, supabaseConfigured,
 } from '../lib/fitcheckApi'
 import { buildInviteLink } from '../lib/groupInviteLink'
+import { readLastGroup, rememberGroup, selectMemberGroup } from '../lib/leaderboardSelection.js'
 import { bangkokMonth } from '../lib/time'
 import { POLL_INTERVAL_MS, usePolling, useRemote } from '../lib/useRemote'
 import '../group-leaderboard.css'
@@ -131,62 +132,105 @@ function JoinGroupForm({ onJoined }) {
   )
 }
 
-// กระดานผู้นำของกลุ่ม: เลือกกลุ่ม ดูอันดับ สร้าง/เข้าร่วมกลุ่ม และหมุนรหัสเชิญ (เจ้าของกลุ่ม)
-// อัปเดตอัตโนมัติทุก 45 วินาทีเมื่อแท็บมองเห็นอยู่ และทันทีที่ refreshToken เปลี่ยน (หลังเช็คอิน)
-export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn, initialGroupId = null }) {
+// Mount board per member group so an earlier group's pending response can never render in a new one.
+function SelectedBoard({ groupId, user, refreshToken }) {
   const { user: profileUser, profile, avatarUrl } = useProfile()
+  const boardRemote = useRemote(() => getGroupLeaderboard(groupId, bangkokMonth()), true, groupId)
+  const [updatedAt, setUpdatedAt] = useState(null)
+  const [refreshing, setRefreshing] = useState(false)
+  const firstToken = useRef(refreshToken)
+  useEffect(() => {
+    if (boardRemote.status === 'ready') setUpdatedAt(new Date())
+  }, [boardRemote.data])
+  usePolling(() => boardRemote.reload({ silent: true }), POLL_INTERVAL_MS, true)
+  useEffect(() => {
+    if (refreshToken === firstToken.current) return
+    firstToken.current = refreshToken
+    boardRemote.reload({ silent: true })
+  }, [refreshToken])
+  async function refreshBoard() {
+    if (refreshing) return
+    setRefreshing(true)
+    try { await boardRemote.reload({ silent: true }) } finally { setRefreshing(false) }
+  }
+  const players = leaderboardPlayers(boardRemote.data ?? [], user.id, profileUser?.id, profile?.avatar_path, avatarUrl)
+  const everyoneZero = players.length > 0 && players.every(player => player.pts === 0)
+  if (boardRemote.status === 'loading') return <p className="gl-loading" role="status"><Loader2 size={16} className="gl-spin" /> กำลังโหลดอันดับ…</p>
+  if (boardRemote.status === 'error' || boardRemote.error) return <Notice tone="error" action={<button type="button" className="gl-btn gl-btn-ghost" onClick={() => boardRemote.reload()}><RefreshCw size={14} /> ลองอีกครั้ง</button>}>{boardRemote.error.message}</Notice>
+  if (boardRemote.status !== 'ready') return null
+  return <>
+    {players.length === 0 ? <Notice>กลุ่มนี้ยังไม่มีสมาชิก</Notice> : <TopThreeChallenge players={players} />}
+    {everyoneZero && <Notice>ยังไม่มีใครเช็คอินในเดือนนี้ เป็นคนแรกเลย!</Notice>}
+    <div className="gl-board-update">
+      <p className="gl-updated">{updatedAt && <>อัปเดตล่าสุด {timeFormatter.format(updatedAt)}<br/></>}อัตโนมัติทุก {POLL_INTERVAL_MS / 1000} วินาที</p>
+      <button type="button" className="gl-btn gl-btn-ghost gl-refresh" onClick={refreshBoard} disabled={refreshing}><RefreshCw size={15} className={refreshing ? 'gl-spin' : ''}/> รีเฟรชคะแนน</button>
+    </div>
+  </>
+}
+
+function GroupSheet({ open, onClose, groups, selected, userId, onSelect, onCreated, onJoined, onRotate, rotating, rotateError }) {
+  const dialogRef = useRef(null)
+  const [mode, setMode] = useState(null)
+  useLayoutEffect(() => {
+    if (!open) return
+    const dialog = dialogRef.current
+    const trigger = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialog.showModal()
+    dialog.querySelector('.gl-sheet-close')?.focus({ preventScroll: true })
+    return () => {
+      if (dialog.open) dialog.close()
+      document.body.style.overflow = previousOverflow
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
+  }, [open])
+  useEffect(() => { if (!open) setMode(null) }, [open])
+  if (!open) return null
+  return <dialog ref={dialogRef} id="gl-group-sheet" className="gl-sheet" aria-labelledby="gl-sheet-title" onCancel={event => {event.preventDefault(); onClose()}} onClick={event => {if (event.target === event.currentTarget) onClose()}}>
+    <div className="gl-sheet-body">
+      <span className="gl-sheet-handle" aria-hidden="true" />
+      <header className="gl-sheet-header"><div><small>MONTHLY CHALLENGE</small><h3 id="gl-sheet-title">กลุ่มของฉัน</h3><p>เลือกกลุ่มที่ต้องการดูอันดับ</p></div><button type="button" className="gl-btn gl-btn-ghost gl-sheet-close" aria-label="ปิดหน้าต่างกลุ่ม" onClick={onClose}><X size={20}/></button></header>
+      <div className="gl-sheet-list">
+        {groups.map(group => <button key={group.id} type="button" className="gl-group-option" aria-pressed={group.id === selected?.id} onClick={() => onSelect(group.id)}><span className="gl-group-icon"><Users size={20}/></span><span className="gl-group-copy"><b>{group.name}</b><small>{group.owner_id === userId ? 'เจ้าของกลุ่ม' : 'สมาชิกกลุ่ม'}</small></span>{group.id === selected?.id && <Check size={21} aria-hidden="true"/>}</button>)}
+      </div>
+      <div className="gl-sheet-actions">
+        <button className="gl-btn gl-btn-ghost" type="button" aria-expanded={mode === 'join'} onClick={() => setMode(mode === 'join' ? null : 'join')}><Link2 size={16}/> เข้าร่วมกลุ่ม</button>
+        <button className="gl-btn gl-primary" type="button" aria-expanded={mode === 'create'} onClick={() => setMode(mode === 'create' ? null : 'create')}><Plus size={16}/> สร้างกลุ่ม</button>
+      </div>
+      {mode === 'join' && <div className="gl-sheet-form"><p>เปิดลิงก์เชิญที่เพื่อนส่งให้ หรือกรอกรหัสด้านล่าง</p><JoinGroupForm onJoined={onJoined}/></div>}
+      {mode === 'create' && <div className="gl-sheet-form"><CreateGroupForm onCreated={onCreated}/></div>}
+      {selected?.owner_id === userId && <div className="gl-sheet-form"><small>เชิญเพื่อนเข้ากลุ่ม “{selected.name}”</small><button type="button" className="gl-btn gl-btn-ghost" onClick={onRotate} disabled={rotating}>{rotating ? <Loader2 size={14} className="gl-spin"/> : <RefreshCw size={14}/>} สร้างลิงก์เชิญใหม่</button>{rotateError && <p className="gl-error" role="alert">{rotateError}</p>}</div>}
+      <p className="gl-sheet-foot">กลุ่มส่วนตัว · เข้าร่วมด้วยคำเชิญเท่านั้น</p>
+    </div>
+  </dialog>
+}
+
+export default function GroupLeaderboard(props) {
+  // Separate account subtree; loading another account must not reveal old groups or invites.
+  return <MemberLeaderboard key={props.user?.id || 'guest'} {...props}/>
+}
+function MemberLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn, initialGroupId = null }) {
   const signedIn = Boolean(user)
   const groupsRemote = useRemote(fetchMyGroups, signedIn, user?.id ?? '')
   const groups = groupsRemote.data ?? []
-
-  const [selectedId, setSelectedId] = useState(initialGroupId)
+  const [selectedId, setSelectedId] = useState(() => readLastGroup(user?.id) || initialGroupId)
   const [invite, setInvite] = useState(null)
   const [rotating, setRotating] = useState(false)
   const [rotateError, setRotateError] = useState('')
   const [showManage, setShowManage] = useState(false)
-  const [updatedAt, setUpdatedAt] = useState(null)
-
-  const selected = groups.find((group) => group.id === selectedId) ?? groups[0] ?? null
+  const selected = selectMemberGroup(groups, selectedId)
   const selectedGroupId = selected?.id ?? null
-  const isOwner = Boolean(selected && user && selected.owner_id === user.id)
-
-  const boardRemote = useRemote(
-    () => getGroupLeaderboard(selectedGroupId, bangkokMonth()),
-    signedIn && Boolean(selectedGroupId),
-    selectedGroupId ?? '',
-  )
-
-  // อัปเดตเวลา "ล่าสุด" เมื่อได้ข้อมูลใหม่
   useEffect(() => {
-    if (boardRemote.status === 'ready') setUpdatedAt(new Date())
-  }, [boardRemote.data])
-
-  usePolling(() => boardRemote.reload({ silent: true }), POLL_INTERVAL_MS, signedIn && Boolean(selectedGroupId))
-
-  // เช็คอินสำเร็จ -> รีเฟรชทันที (ข้ามรอบแรกตอน mount)
-  const firstToken = useRef(refreshToken)
-  useEffect(() => {
-    if (refreshToken === firstToken.current) return
-    boardRemote.reload({ silent: true })
-  }, [refreshToken])
-
-  // เปลี่ยนกลุ่ม: ไม่เหลือรหัสเชิญของกลุ่มอื่นบนจอ (รหัสของกลุ่มที่เพิ่งสร้างคงไว้)
-  useEffect(() => {
-    setInvite((current) => (current && current.groupId === selectedGroupId ? current : null))
-    setRotateError('')
-  }, [selectedGroupId])
-
-  // ออกจากระบบหรือสลับบัญชี: ล้างทุกอย่างที่เป็นของบัญชีเดิม
-  useEffect(() => {
-    setInvite(null)
-    setSelectedId(initialGroupId)
-    setShowManage(false)
-    setUpdatedAt(null)
-  }, [user?.id])
+    if (groupsRemote.status !== 'ready' || !selectedGroupId) return
+    setSelectedId(selectedGroupId)
+    rememberGroup(user?.id, selectedGroupId)
+  }, [groupsRemote.status, selectedGroupId, user?.id])
+  useEffect(() => { setRotateError('') }, [selectedGroupId])
 
   function handleCreated(result) {
     setSelectedId(result.group_id)
-    groupsRemote.reload({ silent: true }).then(() => {
+    groupsRemote.reload().then(() => {
       const created = { groupId: result.group_id, code: result.invite_code, expiresAt: result.expires_at }
       setInvite({ ...created, groupName: '' })
     })
@@ -195,12 +239,12 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
 
   function handleJoined(result) {
     setSelectedId(result.group_id)
-    groupsRemote.reload({ silent: true })
+    groupsRemote.reload()
     setShowManage(false)
   }
 
   async function rotate() {
-    if (!selected || rotating) return
+    if (!selected || selected.owner_id !== user?.id || rotating) return
     if (!window.confirm(`สร้างลิงก์เชิญใหม่ให้กลุ่ม “${selected.name}”? ลิงก์และรหัสเดิมจะใช้ไม่ได้ทันที`)) return
     setRotating(true)
     setRotateError('')
@@ -208,10 +252,11 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
     setRotating(false)
     if (error) { setRotateError(error.message); return }
     setInvite({ groupId: data.group_id, groupName: selected.name, code: data.invite_code, expiresAt: data.expires_at })
+    setShowManage(false)
   }
 
   // ใส่ชื่อกลุ่มให้รหัสที่เพิ่งสร้างเมื่อรายการกลุ่มโหลดเสร็จ
-  const inviteView = invite
+  const inviteView = invite && invite.groupId === selectedGroupId
     ? { ...invite, groupName: invite.groupName || groups.find((group) => group.id === invite.groupId)?.name || '' }
     : null
 
@@ -245,11 +290,6 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
     )
   }
 
-  // The RPC returns names and points only. Attach the current user's already-authorized
-  // profile photo by exact user ID. The path guard prevents stale photos on account switch.
-  const players = leaderboardPlayers(boardRemote.data ?? [], user.id, profileUser?.id, profile?.avatar_path, avatarUrl)
-  const everyoneZero = players.length > 0 && players.every((player) => player.pts === 0)
-
   return (
     <div className="gl-root">
       {inviteView && <InviteCode invite={inviteView} onDismiss={() => setInvite(null)} />}
@@ -264,53 +304,14 @@ export default function GroupLeaderboard({ user, ready, refreshToken = 0, onRequ
         </div>
       ) : (
         <>
-          <div className="gl-toolbar">
-            <label className="gl-select">
-              <span className="gl-sr">เลือกกลุ่ม</span>
-              <select value={selectedGroupId ?? ''} onChange={(event) => setSelectedId(event.target.value)}>
-                {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-              </select>
-            </label>
-            <button type="button" className="gl-btn gl-btn-ghost" aria-expanded={showManage} onClick={() => setShowManage((value) => !value)}>
-              <Users size={14} /> จัดการกลุ่ม
-            </button>
+          <div className="gl-toolbar gl-smart-toolbar">
+            <div className="gl-current-group"><span className="gl-group-icon"><Users size={20}/></span><span className="gl-group-copy"><small>กลุ่มปัจจุบัน</small><b>{selected.name}</b></span></div>
+            <button type="button" className="gl-btn gl-btn-ghost gl-switch" aria-controls="gl-group-sheet" aria-haspopup="dialog" aria-expanded={showManage} onClick={() => setShowManage(true)}>{groups.length > 1 ? 'สลับกลุ่ม' : 'จัดการกลุ่ม'} <ChevronDown size={15}/></button>
           </div>
-
-          {showManage && (
-            <div className="gl-manage">
-              <CreateGroupForm onCreated={handleCreated} />
-              <JoinGroupForm onJoined={handleJoined} />
-              {isOwner && (
-                <div className="gl-form">
-                  <span>ลิงก์เชิญของกลุ่ม “{selected.name}”</span>
-                  <button type="button" className="gl-btn gl-btn-ghost" onClick={rotate} disabled={rotating}>
-                    {rotating ? <Loader2 size={14} className="gl-spin" /> : <RefreshCw size={14} />} สร้างลิงก์เชิญใหม่
-                  </button>
-                  {rotateError && <p className="gl-error" role="alert">{rotateError}</p>}
-                </div>
-              )}
-            </div>
-          )}
-
-          {boardRemote.status === 'loading' && <p className="gl-loading" role="status"><Loader2 size={16} className="gl-spin" /> กำลังโหลดอันดับ…</p>}
-          {boardRemote.status === 'error' && (
-            <Notice
-              tone="error"
-              action={<button type="button" className="gl-btn gl-btn-ghost" onClick={() => boardRemote.reload()}><RefreshCw size={14} /> ลองอีกครั้ง</button>}
-            >
-              {boardRemote.error.message}
-            </Notice>
-          )}
-          {boardRemote.status === 'ready' && (
-            <>
-              {players.length === 0
-                ? <Notice>กลุ่มนี้ยังไม่มีสมาชิก</Notice>
-                : <TopThreeChallenge players={players} />}
-              {everyoneZero && <Notice>ยังไม่มีใครเช็คอินในเดือนนี้ เป็นคนแรกเลย!</Notice>}
-              {boardRemote.error && <Notice tone="error">อัปเดตอันดับไม่สำเร็จ แสดงข้อมูลล่าสุดที่โหลดได้ ({boardRemote.error.message})</Notice>}
-              {updatedAt && <p className="gl-updated">อัปเดตล่าสุด {timeFormatter.format(updatedAt)} · รีเฟรชอัตโนมัติทุก {POLL_INTERVAL_MS / 1000} วินาที</p>}
-            </>
-          )}
+          <GroupSheet open={showManage} onClose={() => setShowManage(false)} groups={groups} selected={selected} userId={user.id}
+            onSelect={id => {setSelectedId(id); setInvite(null); setShowManage(false)}} onCreated={handleCreated} onJoined={handleJoined}
+            onRotate={rotate} rotating={rotating} rotateError={rotateError}/>
+          <SelectedBoard key={selectedGroupId} groupId={selectedGroupId} user={user} refreshToken={refreshToken}/>
         </>
       )}
     </div>

@@ -15,6 +15,7 @@ import './guide-detail.css'
 import './card-depth.css'
 import './fit-polish-preview.css'
 import './dark-neon.css'
+import './theme-consistency.css'
 import './guide-detail.js'
 
 const initialInvite = captureInviteLink()
