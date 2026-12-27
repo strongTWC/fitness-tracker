@@ -10,6 +10,8 @@ const ERROR_MESSAGES = {
   config_missing: 'ระบบเช็คอินยังไม่พร้อมใช้งาน กรุณาลองใหม่ภายหลัง',
   invalid_name: 'ชื่อกลุ่มต้องมี 1–40 ตัวอักษร',
   group_limit_reached: 'คุณสร้างกลุ่มครบจำนวนสูงสุดแล้ว',
+  group_confirmation_mismatch: 'ชื่อกลุ่มเปลี่ยนแล้วหรือไม่ตรง กรุณาโหลดกลุ่มใหม่และยืนยันอีกครั้ง',
+  owner_cannot_leave: 'เจ้าของกลุ่มออกจากกลุ่มไม่ได้',
   not_owner: 'เฉพาะเจ้าของกลุ่มเท่านั้นที่ทำรายการนี้ได้',
   not_a_member: 'คุณไม่ได้เป็นสมาชิกของกลุ่มนี้',
   invalid_month: 'รูปแบบเดือนไม่ถูกต้อง',
@@ -96,4 +98,18 @@ export function getGroupLeaderboard(groupId, month) {
 // รหัสเชิญดิบมี 16 ตัว แสดงเป็น XXXX-XXXX-XXXX-XXXX ให้อ่านง่าย (server ตัดขีดทิ้งตอนตรวจ)
 export function formatInviteCode(code) {
   return String(code ?? '').replace(/(.{4})(?=.)/g, '$1-')
+}
+
+// Availability is false when the additive migration has not been deployed.
+export function groupManagementAvailable() {
+  return call(client => client.rpc('group_management_available'))
+}
+export function renameGroup(groupId, name) {
+  return call(client => client.rpc('rename_group', { p_group_id: groupId, p_name: name }))
+}
+export function deleteGroup(groupId, confirmation) {
+  return call(client => client.rpc('delete_group', { p_group_id: groupId, p_confirmation: confirmation }))
+}
+export function leaveGroup(groupId) {
+  return call(client => client.rpc('leave_group', { p_group_id: groupId }))
 }

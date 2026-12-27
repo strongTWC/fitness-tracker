@@ -13,3 +13,8 @@ export function rememberGroup(userId, groupId) {
 export function selectMemberGroup(groups, preferredId) {
   return groups.find(group => group.id === preferredId) ?? groups[0] ?? null
 }
+
+export function forgetGroup(userId, groupId) {
+  if (!userId || !groupId) return
+  try { if (localStorage.getItem(keyFor(userId)) === groupId) localStorage.removeItem(keyFor(userId)) } catch { /* storage unavailable */ }
+}

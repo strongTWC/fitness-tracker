@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Copy, KeyRound, Link2, Loader2, LogIn, Plus, RefreshCw, Users, X } from 'lucide-react'
+import GroupManagement from './GroupManagement'
 import TopThreeChallenge from './TopThreeChallenge'
 import { useProfile } from '../lib/ProfileProvider.jsx'
 import { leaderboardPlayers } from '../lib/leaderboardPlayers.js'
 import {
   createGroup, fetchMyGroups, formatInviteCode, getGroupLeaderboard,
-  joinGroupByCode, rotateGroupInvite, supabaseConfigured,
+  joinGroupByCode, rotateGroupInvite, groupManagementAvailable, supabaseConfigured,
 } from '../lib/fitcheckApi'
 import { buildInviteLink } from '../lib/groupInviteLink'
-import { readLastGroup, rememberGroup, selectMemberGroup } from '../lib/leaderboardSelection.js'
+import { readLastGroup, rememberGroup, forgetGroup, selectMemberGroup } from '../lib/leaderboardSelection.js'
 import { bangkokMonth } from '../lib/time'
 import { POLL_INTERVAL_MS, usePolling, useRemote } from '../lib/useRemote'
 import '../group-leaderboard.css'
@@ -168,9 +169,10 @@ function SelectedBoard({ groupId, user, refreshToken }) {
   </>
 }
 
-function GroupSheet({ open, onClose, groups, selected, userId, onSelect, onCreated, onJoined, onRotate, rotating, rotateError }) {
+function GroupSheet({ open, onClose, groups, selected, userId, onSelect, onCreated, onJoined, onRotate, rotating, rotateError, managementReady, onChanged }) {
   const dialogRef = useRef(null)
   const [mode, setMode] = useState(null)
+  const [busy, setBusy] = useState(false)
   useLayoutEffect(() => {
     if (!open) return
     const dialog = dialogRef.current
@@ -185,12 +187,13 @@ function GroupSheet({ open, onClose, groups, selected, userId, onSelect, onCreat
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
     }
   }, [open])
-  useEffect(() => { if (!open) setMode(null) }, [open])
+  useEffect(() => { if (!open) {setMode(null);setBusy(false)} }, [open])
   if (!open) return null
-  return <dialog ref={dialogRef} id="gl-group-sheet" className="gl-sheet" aria-labelledby="gl-sheet-title" onCancel={event => {event.preventDefault(); onClose()}} onClick={event => {if (event.target === event.currentTarget) onClose()}}>
+  return <dialog ref={dialogRef} id="gl-group-sheet" className="gl-sheet" aria-labelledby="gl-sheet-title" onCancel={event => {event.preventDefault(); if(!busy && !rotating) onClose()}} onClick={event => {if (event.target === event.currentTarget && !busy && !rotating) onClose()}}>
     <div className="gl-sheet-body">
       <span className="gl-sheet-handle" aria-hidden="true" />
-      <header className="gl-sheet-header"><div><small>MONTHLY CHALLENGE</small><h3 id="gl-sheet-title">กลุ่มของฉัน</h3><p>เลือกกลุ่มที่ต้องการดูอันดับ</p></div><button type="button" className="gl-btn gl-btn-ghost gl-sheet-close" aria-label="ปิดหน้าต่างกลุ่ม" onClick={onClose}><X size={20}/></button></header>
+      <header className="gl-sheet-header"><div><small>{mode === "settings" ? "GROUP SETTINGS" : "MONTHLY CHALLENGE"}</small><h3 id="gl-sheet-title">{mode === "settings" ? "จัดการกลุ่ม" : "กลุ่มของฉัน"}</h3><p>{mode === "settings" ? "การตั้งค่าเฉพาะกลุ่มที่เลือก" : "เลือกกลุ่มที่ต้องการดูอันดับ"}</p></div><button type="button" className="gl-btn gl-btn-ghost gl-sheet-close" aria-label="ปิดหน้าต่างกลุ่ม" onClick={onClose} disabled={busy || rotating}><X size={20}/></button></header>
+      {mode === 'settings' && managementReady && selected ? <GroupManagement key={selected.id + ':' + selected.name} group={selected} isOwner={selected.owner_id === userId} onBack={()=>setMode(null)} onChanged={onChanged} onRotate={onRotate} rotating={rotating} rotateError={rotateError} busy={busy} setBusy={setBusy}/> : <>
       <div className="gl-sheet-list">
         {groups.map(group => <button key={group.id} type="button" className="gl-group-option" aria-pressed={group.id === selected?.id} onClick={() => onSelect(group.id)}><span className="gl-group-icon"><Users size={20}/></span><span className="gl-group-copy"><b>{group.name}</b><small>{group.owner_id === userId ? 'เจ้าของกลุ่ม' : 'สมาชิกกลุ่ม'}</small></span>{group.id === selected?.id && <Check size={21} aria-hidden="true"/>}</button>)}
       </div>
@@ -200,8 +203,9 @@ function GroupSheet({ open, onClose, groups, selected, userId, onSelect, onCreat
       </div>
       {mode === 'join' && <div className="gl-sheet-form"><p>เปิดลิงก์เชิญที่เพื่อนส่งให้ หรือกรอกรหัสด้านล่าง</p><JoinGroupForm onJoined={onJoined}/></div>}
       {mode === 'create' && <div className="gl-sheet-form"><CreateGroupForm onCreated={onCreated}/></div>}
-      {selected?.owner_id === userId && <div className="gl-sheet-form"><small>เชิญเพื่อนเข้ากลุ่ม “{selected.name}”</small><button type="button" className="gl-btn gl-btn-ghost" onClick={onRotate} disabled={rotating}>{rotating ? <Loader2 size={14} className="gl-spin"/> : <RefreshCw size={14}/>} สร้างลิงก์เชิญใหม่</button>{rotateError && <p className="gl-error" role="alert">{rotateError}</p>}</div>}
-      <p className="gl-sheet-foot">กลุ่มส่วนตัว · เข้าร่วมด้วยคำเชิญเท่านั้น</p>
+      {managementReady && selected && <button className="gl-btn gl-btn-ghost" type="button" onClick={()=>setMode('settings')}>จัดการกลุ่ม “{selected.name}”</button>}
+      {selected?.owner_id === userId && !managementReady && <div className="gl-sheet-form"><small>เชิญเพื่อนเข้ากลุ่ม “{selected.name}”</small><button type="button" className="gl-btn gl-btn-ghost" onClick={onRotate} disabled={rotating}>{rotating ? <Loader2 size={14} className="gl-spin"/> : <RefreshCw size={14}/>} สร้างลิงก์เชิญใหม่</button>{rotateError && <p className="gl-error" role="alert">{rotateError}</p>}</div>}
+      <p className="gl-sheet-foot">กลุ่มส่วนตัว · เข้าร่วมด้วยคำเชิญเท่านั้น</p></>}
     </div>
   </dialog>
 }
@@ -214,6 +218,11 @@ function MemberLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn, ini
   const signedIn = Boolean(user)
   const groupsRemote = useRemote(fetchMyGroups, signedIn, user?.id ?? '')
   const groups = groupsRemote.data ?? []
+  // Both gates are required: build-level explicit rollout AND confirmed backend migration.
+  const capability = useRemote(groupManagementAvailable, signedIn && import.meta.env.VITE_GROUP_MANAGEMENT_ENABLED === 'true', user?.id ?? '')
+  const managementReady = capability.status === 'ready' && capability.data === true
+  const [groupNotice, setGroupNotice] = useState('')
+  usePolling(() => groupsRemote.reload({ silent: true }), POLL_INTERVAL_MS, signedIn && managementReady)
   const [selectedId, setSelectedId] = useState(() => readLastGroup(user?.id) || initialGroupId)
   const [invite, setInvite] = useState(null)
   const [rotating, setRotating] = useState(false)
@@ -227,6 +236,14 @@ function MemberLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn, ini
     rememberGroup(user?.id, selectedGroupId)
   }, [groupsRemote.status, selectedGroupId, user?.id])
   useEffect(() => { setRotateError('') }, [selectedGroupId])
+
+  function groupChanged(mode, groupId) {
+    setShowManage(false)
+    setInvite(null)
+    if (mode !== 'rename') {forgetGroup(user?.id, groupId);setSelectedId(null)}
+    setGroupNotice(mode === 'rename' ? 'เปลี่ยนชื่อกลุ่มแล้ว' : mode === 'delete' ? 'ลบกลุ่มแล้ว คะแนนและประวัติส่วนตัวยังอยู่' : 'ออกจากกลุ่มแล้ว คะแนนและประวัติส่วนตัวยังอยู่')
+    groupsRemote.reload()
+  }
 
   function handleCreated(result) {
     setSelectedId(result.group_id)
@@ -292,6 +309,7 @@ function MemberLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn, ini
 
   return (
     <div className="gl-root">
+      {groupNotice && <Notice action={<button type="button" className="gl-btn gl-btn-ghost" onClick={()=>setGroupNotice("")}>ปิด</button>}>{groupNotice}</Notice>}
       {inviteView && <InviteCode invite={inviteView} onDismiss={() => setInvite(null)} />}
 
       {groups.length === 0 ? (
@@ -310,7 +328,7 @@ function MemberLeaderboard({ user, ready, refreshToken = 0, onRequestSignIn, ini
           </div>
           <GroupSheet open={showManage} onClose={() => setShowManage(false)} groups={groups} selected={selected} userId={user.id}
             onSelect={id => {setSelectedId(id); setInvite(null); setShowManage(false)}} onCreated={handleCreated} onJoined={handleJoined}
-            onRotate={rotate} rotating={rotating} rotateError={rotateError}/>
+            onRotate={rotate} rotating={rotating} rotateError={rotateError} managementReady={managementReady} onChanged={groupChanged}/>
           <SelectedBoard key={selectedGroupId} groupId={selectedGroupId} user={user} refreshToken={refreshToken}/>
         </>
       )}
