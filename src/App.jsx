@@ -1,3 +1,4 @@
+import { rememberGroup } from './lib/leaderboardSelection.js'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import {
   Activity, Check, ChevronDown, Clock3, Dumbbell, Flame,
@@ -156,6 +157,7 @@ function App({ initialInvite = null }) {
   }
   function onInviteJoined(result, joinedUserId) {
     dismissInvite()
+    rememberGroup(joinedUserId, result.group_id)
     setJoinedGroup({ id: result.group_id, userId: joinedUserId, alreadyMember: result.already_member })
     setView('home')
   }
@@ -572,7 +574,7 @@ function App({ initialInvite = null }) {
               </div>
             ) : (
               <form className="fit-footer-form" onSubmit={submitFooterForm}>
-                <p>มีไอเดียหรือข้อเสนอแนะ? บอกเราได้เลย</p>
+                <p>มีไอเดียหรือข้อเสนอแนะ? บันทึกไว้ในเครื่องนี้ก่อน (ยังไม่ได้ส่งถึงผู้พัฒนา)</p>
                 <label>หัวข้อ<input name="subject" required maxLength={100} placeholder="เรื่องที่อยากแนะนำ" /></label>
                 <label>ความคิดเห็น<textarea name="message" required rows={4} maxLength={1000} placeholder="เขียนความคิดเห็นของคุณ…" /></label>
                 <label>อีเมล (ไม่บังคับ)<input name="email" type="email" placeholder="you@example.com" /></label>
