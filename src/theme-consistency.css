@@ -95,3 +95,24 @@
 .gl-board-update {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--polish-line);padding-top:9px}
 :root .fit-app .gl-board-update .gl-updated {text-align:left;line-height:1.6;color:var(--polish-muted);flex:1}
 :root .fit-app .gl-board-update .gl-refresh {color:var(--polish-accent);padding:0 10px}
+.gm-content{display:grid;gap:10px;min-width:0}
+.gm-profile,.gm-action{display:flex;align-items:center;gap:12px;padding:14px 12px;border:1px solid var(--polish-line);border-radius:14px;background:var(--polish-surface);color:var(--polish-text);text-align:left;min-width:0}
+.gm-profile>div,.gm-action>span{min-width:0;flex:1;overflow-wrap:anywhere}
+.gm-profile b,.gm-action b{display:block;font-size:15px;line-height:1.4}
+.gm-profile small,.gm-action small,.gm-label{display:block;font-size:12px;line-height:1.5;color:var(--polish-muted)}
+.gm-action{min-height:64px;width:100%;font:inherit;cursor:pointer}.gm-action>svg{flex:none;color:var(--polish-accent)}
+.gm-action>svg:last-child{color:var(--polish-muted)}
+:root .fit-app{--gm-danger:#ff858d;--gm-danger-fill:#fe6975;--gm-danger-on:#24070d}
+:root .fit-app[data-theme=light]{--gm-danger:#a22a36;--gm-danger-fill:#a22a36;--gm-danger-on:#fff}
+.gm-action.gm-danger{border-color:var(--gm-danger);background:color-mix(in srgb,var(--gm-danger) 7%,var(--polish-surface))}
+.gm-danger b,.gm-danger>svg:first-child,.gm-heading.gm-danger{color:var(--gm-danger)}
+.gm-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--polish-line);border-radius:12px;color:var(--polish-text);background:var(--polish-surface);font-size:12px;line-height:1.6;margin:0}
+.gm-note>svg{flex:none;color:var(--polish-accent)}
+.gm-heading{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.gm-heading h4{font-size:20px;line-height:1.4;margin:0}
+.gm-content>p,.gm-summary>p{font-size:13px;line-height:1.6;margin:0;color:var(--polish-muted)}
+.gm-summary{display:grid;gap:8px}
+.gm-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:root .fit-app .gm-content button[type=submit].gm-danger-submit{background:var(--gm-danger-fill);color:var(--gm-danger-on);border:1px solid var(--gm-danger-fill)}
+:root .fit-app .gm-content button[type=submit].gm-danger-submit:disabled{opacity:.4}
+.gm-content .gm-action:disabled{opacity:.5;cursor:not-allowed}
