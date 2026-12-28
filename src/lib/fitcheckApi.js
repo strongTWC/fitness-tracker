@@ -1,4 +1,5 @@
 import { supabase, supabaseConfigured } from './supabase'
+import transitCandidates from '../data/gym-transit-candidates.json'
 
 // ข้อความ error จาก RPC ใน supabase/migrations/0004_ai_data_foundation.sql (ตรวจจาก error.message)
 const ERROR_MESSAGES = {
@@ -62,6 +63,14 @@ export function fetchMyCheckins() {
       })),
     }
   })
+}
+
+// Query only the requested transit branches using the existing authenticated read policy.
+export function fetchTransitGyms() {
+  return call(client => client.from('gyms')
+    .select('id, name, brand, address, lat, lng, active')
+    .in('id', transitCandidates.map(gym => gym.id))
+    .eq('active', true))
 }
 
 export function fetchMyGroups() {

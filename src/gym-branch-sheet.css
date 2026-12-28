@@ -283,3 +283,8 @@
 .fit-branch-sheet .gbs-form input[readonly]{color:var(--gbs-muted);background:var(--gbs-bg)}
 .fit-branch-sheet .gbs-form .gbs-review-note{color:#f1ce65;font-weight:650}
 .fit-app[data-theme="light"] .fit-branch-sheet .gbs-form .gbs-review-note{color:#805400}
+.fit-branch-sheet .gbs-evidence-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
