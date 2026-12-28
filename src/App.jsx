@@ -11,7 +11,9 @@ import WorkoutCalendar from './components/WorkoutCalendar'
 import { captureInviteLink, clearPendingInvite } from './lib/groupInviteLink'
 import { TabBar } from './components/ui/tab-bar'
 import { useProfile } from './lib/ProfileProvider.jsx'
-import { checkInAt, fetchMyCheckins } from './lib/fitcheckApi'
+import { checkInAt, fetchMyCheckins, fetchTransitGyms } from './lib/fitcheckApi'
+import transitCandidates from './data/gym-transit-candidates.json'
+import { activeTransitGyms } from './lib/transitGyms.js'
 import { bangkokDay, bangkokMonth, dayNumber } from './lib/time'
 import { useRemote } from './lib/useRemote'
 import MonthlyGymProgress from './components/MonthlyGymProgress'
@@ -36,7 +38,7 @@ const ProfileGlassToggle = lazy(() => import('./components/ProfileGlassToggle'))
 
 const FEEDBACK_KEY = 'fitcheck-feedback-v1'
 
-const gyms = [
+const originalGyms = [
   { id: 'ff-centralworld', name: 'Fitness First — CentralWorld', brand: 'Fitness First', address: 'ชั้น 3 CentralWorld, ราชประสงค์', lat: 13.7466, lng: 100.5393 },
   { id: 'ff-siam', name: 'Fitness First — Siam Paragon', brand: 'Fitness First', address: 'ชั้น 3 Siam Paragon, ปทุมวัน', lat: 13.7466, lng: 100.5347 },
   { id: 'ff-emquartier', name: 'Fitness First — The EmQuartier', brand: 'Fitness First', address: 'ชั้น 3 The EmQuartier, พร้อมพงษ์', lat: 13.7318, lng: 100.5697 },
@@ -56,7 +58,7 @@ const navItems = [
 
 const mobileTabs = navItems.map(({ id, label, icon: Icon }) => ({ id, label, icon: <Icon size={24} /> }))
 
-const popularGyms = [gyms[0], gyms[1], gyms[4]]
+const popularGyms = [originalGyms[0], originalGyms[1], originalGyms[4]]
 
 function readArray(key, fallback = []) {
   try {
@@ -163,11 +165,13 @@ function App({ initialInvite = null }) {
   }
   const myJoinedGroup = user && joinedGroup?.userId === user.id ? joinedGroup : null
   // เช็คอินอ่านจาก server (RLS: เห็นเฉพาะของตัวเอง) ไม่เก็บใน localStorage อีกต่อไป
+  const transitRemote = useRemote(fetchTransitGyms, Boolean(user), user?.id ?? '')
+  const gyms = useMemo(() => [...originalGyms, ...activeTransitGyms(user && transitRemote.status === 'ready' ? transitRemote.data : [], transitCandidates)], [user, transitRemote.status, transitRemote.data])
   const checkinsRemote = useRemote(fetchMyCheckins, Boolean(user), user?.id ?? '')
   const checkins = useMemo(() => (checkinsRemote.data ?? []).map((entry) => ({
     ...entry,
-    gymName: gyms.find((gym) => gym.id === entry.gymId)?.name ?? entry.gymId,
-  })), [checkinsRemote.data])
+    gymName: gyms.find((gym) => gym.id === entry.gymId)?.name ?? transitCandidates.find(gym => gym.id === entry.gymId)?.name ?? entry.gymId,
+  })), [checkinsRemote.data, gyms])
   const [checkingIn, setCheckingIn] = useState(false)
   const [confirmError, setConfirmError] = useState('')
   const [leaderboardTick, setLeaderboardTick] = useState(0)
@@ -220,7 +224,7 @@ function App({ initialInvite = null }) {
       })
       .slice(0, 3)
     return recent.length ? recent : popularGyms
-  }, [checkins])
+  }, [checkins, gyms])
 
   const filteredGyms = useMemo(() => gyms
     .filter((gym) => (brand === 'ทั้งหมด' || gym.brand === brand)
@@ -229,7 +233,7 @@ function App({ initialInvite = null }) {
       ...gym,
       distance: position ? distanceBetween(position.lat, position.lng, gym.lat, gym.lng) : null,
     }))
-    .sort((a, b) => position ? a.distance - b.distance : 0), [brand, position, search])
+    .sort((a, b) => position ? a.distance - b.distance : 0), [brand, position, search, gyms])
 
   // Recent gyms first (in recency order), then every other gym that matches.
   const recentVisible = recentGyms

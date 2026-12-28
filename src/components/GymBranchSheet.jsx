@@ -2,10 +2,12 @@ import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, MapPin, Search, X, LocateFixed, Plus, ChevronRight } from 'lucide-react'
 import official from '../data/gym-official-candidates.json'
 import osm from '../data/gym-osm-bangkok.json'
+import transit from '../data/gym-transit-candidates.json'
+import { mergeGymDirectory } from '../lib/transitGyms.js'
 import { filterDirectory, validateSuggestion, GYM_SUGGESTION_KEY, validCoordinates } from '../lib/nearbyGym'
 import '../gym-branch-sheet.css'
 
-const BRANDS = ['ทั้งหมด', 'Fitness First', 'Jetts', 'อื่น ๆ']
+const BRANDS = ['ทั้งหมด', 'Fitness First', 'Jetts', 'PLAY Fitness', 'GYMX', 'Anytime Fitness', 'อื่น ๆ']
 const blankForm = {name:'',address:'',lat:'',lng:''}
 
 export default function GymBranchSheet({
@@ -23,9 +25,9 @@ export default function GymBranchSheet({
   const [proposals,setProposals]=useState(()=>{
     try {const saved=JSON.parse(localStorage.getItem(GYM_SUGGESTION_KEY)||'[]');return Array.isArray(saved)?saved.filter(x=>x&&typeof x.id==='string'&&x.id.startsWith('local-')&&typeof x.name==='string'&&typeof x.address==='string').map(x=>({id:x.id,name:x.name,address:x.address,lat:typeof x.lat==='number'?x.lat:null,lng:typeof x.lng==='number'?x.lng:null,brand:'อื่น ๆ',source:'local',status:'pending',registered:false})):[]} catch{return []}
   })
-  // Only existing app rows are ever eligible for selection; discovery rows are never gym IDs.
+  // Only original or active server rows are selectable; discovery rows stay pending.
   const registered = useMemo(()=>[...recentVisible,...otherVisible].map(g=>({...g,registered:true})),[recentVisible,otherVisible])
-  const directory=useMemo(()=>filterDirectory([...registered,...official,...osm,...proposals],{search,brand,mode,position}),[registered,proposals,search,brand,mode,position])
+  const directory=useMemo(()=>filterDirectory(mergeGymDirectory(registered,official,osm,transit,proposals),{search,brand,mode,position}),[registered,proposals,search,brand,mode,position])
   const resultCount=directory.length
   const hasFilters = Boolean(search.trim()) || brand !== BRANDS[0] || mode!=='all'
   useEffect(()=>{setLimit(24)},[mode,search,brand])
@@ -37,7 +39,7 @@ export default function GymBranchSheet({
   }
   function submitProposal(e) {
     e.preventDefault()
-    const sourceGym=form.source==='osm'?osm.find(g=>g.id===form.sourceId):null
+    const sourceGym=transit.find(g=>g.id===form.sourceId) ?? (form.source==='osm'?osm.find(g=>g.id===form.sourceId):null)
     const validated=validateSuggestion(sourceGym?{...form,lat:sourceGym.lat,lng:sourceGym.lng}:form)
     if(validated.error){setFormNotice(validated.error);return}
     const name=validated.name.toLocaleLowerCase()
@@ -131,15 +133,15 @@ export default function GymBranchSheet({
           </button> : <div className="gbs-candidate">
             <MapPin size={18} className="gbs-pin" aria-hidden="true"/>
             <span className="gbs-option-copy"><strong>{gym.name}</strong><span>{gym.address}</span>
-              <span>{distance?'ประมาณ '+distance:'ยังไม่มีพิกัด'} · {gym.source==='osm'?'OpenStreetMap':gym.source==='official'?'รายชื่อทางการ':'คำขอในเครื่อง'}</span>
-              <span className="gbs-pending-label">รอตรวจสอบ · ยังเช็คอินไม่ได้</span></span>
+              <span>{distance?'ประมาณ '+distance:'ยังไม่มีพิกัด'} · {gym.source==='osm'?'OpenStreetMap':gym.source==='official'?'รายชื่อทางการ':gym.source==='directory'?'ไดเรกทอรีสถานที่':'คำขอในเครื่อง'}</span>
+              <span className="gbs-pending-label">รอตรวจสอบ · ยังเช็คอินไม่ได้</span>{gym.coordinateSourceUrl&&<span><a className="gbs-evidence-link" href={gym.coordinateSourceUrl} target="_blank" rel="noopener noreferrer" aria-label={'แหล่งพิกัด '+gym.name}>แหล่งพิกัด{gym.positionKind==='building'?' (อาคาร)':''}</a></span>}</span>
             {gym.source!=='local'&&<button type="button" className="gbs-propose" onClick={()=>startForm(gym)} aria-label={'เสนอข้อมูล '+gym.name}><Plus size={15} aria-hidden="true"/></button>}
           </div>}
         </li>
       })}</ul>
     </section>
   }
-  const lockedOsm=form?.source==='osm'&&validCoordinates(form.lat,form.lng)
+  const lockedSource=Boolean(form && (form.source==='osm'||transit.some(g=>g.id===form.sourceId)) && validCoordinates(form.lat,form.lng))
   const visible=directory.slice(0,limit)
   const registeredVisible=visible.filter(g=>g.registered)
   const candidateVisible=visible.filter(g=>!g.registered)
@@ -173,7 +175,7 @@ export default function GymBranchSheet({
           {!form&&<>
           <label className="gbs-search">
             <Search size={18} aria-hidden="true"/>
-            <input ref={searchRef} type="search" placeholder="ชื่อยิม / ห้าง / เขต"
+            <input ref={searchRef} type="search" placeholder="ชื่อยิม / ห้าง / เขต / BTS / MRT"
               aria-label="ค้นหาชื่อสาขาหรือที่อยู่" value={search} onChange={e=>setSearch(e.target.value)}/>
           </label>
           <div className="gbs-modes" role="group" aria-label="แสดงยิม">
@@ -196,9 +198,9 @@ export default function GymBranchSheet({
             <p>บันทึกคำขอในอุปกรณ์นี้เท่านั้น (Preview) ยังไม่ส่งข้อมูลหรือให้แต้ม</p>
             <label>ชื่อยิม<input name="gym-name" required maxLength={120} value={form.name} onChange={e=>{setForm({...form,name:e.target.value});setFormNotice('')}}/></label>
             <label>ที่อยู่ / เขต / จังหวัด<input required maxLength={200} value={form.address} onChange={e=>{setForm({...form,address:e.target.value});setFormNotice('')}}/></label>
-            {lockedOsm ? <>
-              <label>พิกัดจากผลค้นหา OSM (อ่านอย่างเดียว)
-                <input aria-label="พิกัดจาก OpenStreetMap" readOnly value={form.lat+', '+form.lng}/></label>
+            {lockedSource ? <>
+              <label>พิกัดจากแหล่งอ้างอิง (อ่านอย่างเดียว)
+                <input aria-label={form.source==='osm'?'พิกัดจาก OpenStreetMap':'พิกัดจากแหล่งอ้างอิง'} readOnly value={form.lat+', '+form.lng}/></label>
               <p>พิกัดจากข้อมูลแผนที่ ไม่ใช่ตำแหน่งมือถือ ผู้ใช้แก้ไขไม่ได้</p>
             </> : <>
               <p>ค้นหายิมบนแผนที่ แล้วคัดลอกพิกัดของสถานที่จริง (ไม่ใช่ตำแหน่งมือถือ)</p>
@@ -219,7 +221,7 @@ export default function GymBranchSheet({
             {resultCount===0&&mode==='nearby'&&position&&<p className="gbs-empty">ไม่พบยิมที่มีพิกัดในรัศมี 10 กม. ลองค้นทั้งหมดหรือเพิ่มยิมใหม่</p>}
             {resultCount>limit&&<button type="button" className="gbs-more" onClick={()=>setLimit(limit+24)}>แสดงเพิ่ม</button>}
           </>}
-          <p className="gbs-attribution">ข้อมูลรายชื่อแบรนด์ 25 ธ.ค. 2026 · ข้อมูลแผนที่พื้นที่กรุงเทพฯ/ปริมณฑล: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a> · พิกัดยังไม่รับรองสำหรับเช็คอิน</p>
+          <p className="gbs-attribution">ข้อมูลรายชื่อแบรนด์ 25–28 ธ.ค. 2026 · ข้อมูลแผนที่พื้นที่กรุงเทพฯ/ปริมณฑล: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a> · พิกัดยังไม่รับรองสำหรับเช็คอิน</p>
         </div>
         {!form&&<div className="gbs-footer"><button type="button" className="gbs-primary" onClick={()=>startForm(null)}><Plus size={17}/> เพิ่มยิมใหม่</button><small className="gbs-source-footer"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · รายชื่อใหม่ยังรอตรวจสอบ</small></div>}
       </div>
