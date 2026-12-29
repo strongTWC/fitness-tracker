@@ -1,6 +1,6 @@
 # FitCheck Phase 2 — Fair Play (proposal / not implemented)
 
-Status: **Draft for Tong's approval of business rules**. Base: PR #55, `466c999e7bdf095e4cf9130e4f401b4ab0d0fefa`. This is a feature-branch design, not a migration or deployment. No live user data in this document.
+Status: **Business rules approved by Tong; implemented on feature branch for QA.** Base: PR #55, `466c999e7bdf095e4cf9130e4f401b4ab0d0fefa`. Migration 0007 and client changes are on this branch only; nothing is deployed or activated. No live user data in this document.
 
 ## Verified baseline (source + Phase 1 production QA)
 - `check_in(text,double precision,double precision)` is callable by authenticated users; validates active gym and actual server-calculated distance against the configured 150 m radius. Client reports latitude/longitude.
@@ -9,7 +9,7 @@ Status: **Draft for Tong's approval of business rules**. Base: PR #55, `466c999e
 - App obtains a high-accuracy position but sends only coordinates to RPC, not reported accuracy. Its location request can use a cached result up to 10 seconds old.
 - Group/personal leaderboard sums stored points + bonus. Migration 0006 preserves each group round cutoff. Preserve those contracts and all previous rows.
 
-## Proposed rules — approval gate before implementation / activation
+## Approved rules — activation still requires separate approval
 | Case | Proposed behavior |
 |---|---|
 | First eligible visit of a Bangkok day | +20 base PTS |
@@ -62,11 +62,11 @@ Recommended activation: next agreed Bangkok calendar day or next competition rou
 3. Before explicit production activation, repeat verified backup and preflight; preserve all checkins, cutoff and points. No reset, no bulk backfill, no change to group management UI flag.
 4. Separate approval for merge, production migration/feature gate, activation date and rollout.
 
-### Outstanding choices
-- Daily visits after cap: recommend preserve log at 0 instead of rejecting visit.
-- GPS: recommend 100 m quality threshold initially; field-test indoor locations before final activation.
-- Bonus: retain once-per-lifetime until explicitly approved otherwise.
-- Rule start: propose next agreed round/date; no existing-round reset.
+### Decisions
+- Approved: additional eligible visits are recorded with 0 base/bonus points.
+- Approved: 100 m reported accuracy limit. Field-test indoor locations before activation.
+- Approved: retain lifetime bonus.
+- Outstanding: exact Bangkok-midnight activation date; no existing-round reset.
 
 ## Scope exclusions
 No account/profile deletion behavior, ownership transfer, new avatar access, monthly goals, group management activation, device fingerprinting, tracking actual movement, paid map service or automated monitoring. Future impossible-travel checks must not falsely penalize genuine visits and require separate privacy/design approval.

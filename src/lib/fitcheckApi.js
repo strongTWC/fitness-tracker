@@ -1,5 +1,6 @@
 import { supabase, supabaseConfigured } from './supabase'
 import transitCandidates from '../data/gym-transit-candidates.json'
+import { checkInRpc, fairPlayStatusRpc } from './fairPlay.js'
 
 // ข้อความ error จาก RPC ใน supabase/migrations/0004_ai_data_foundation.sql (ตรวจจาก error.message)
 const ERROR_MESSAGES = {
@@ -8,6 +9,8 @@ const ERROR_MESSAGES = {
   already_checked_in: 'วันนี้คุณเช็คอินที่สาขานี้ไปแล้ว',
   gym_not_found: 'ไม่พบสาขานี้ในระบบ',
   invalid_location: 'ตำแหน่งที่ได้รับไม่ถูกต้อง กรุณาลองอีกครั้ง',
+  weak_location_accuracy: 'ตำแหน่งไม่แม่นยำ กรุณาเปิด Precise Location (ตำแหน่งที่แม่นยำ) แล้วลองใหม่',
+  client_update_required: 'กรุณาอัปเดตหรือรีเฟรชหน้า FitCheck เพื่อใช้ระบบเช็คอินล่าสุด',
   config_missing: 'ระบบเช็คอินยังไม่พร้อมใช้งาน กรุณาลองใหม่ภายหลัง',
   invalid_name: 'ชื่อกลุ่มต้องมี 1–40 ตัวอักษร',
   group_limit_reached: 'คุณสร้างกลุ่มครบจำนวนสูงสุดแล้ว',
@@ -80,8 +83,12 @@ export function fetchMyGroups() {
     .order('created_at', { ascending: true }))
 }
 
-export function checkInAt(gymId, lat, lng) {
-  return call((client) => client.rpc('check_in', { p_gym_id: gymId, p_lat: lat, p_lng: lng }))
+export function checkInAt(gymId, lat, lng, accuracy) {
+  return call((client) => checkInRpc(client, gymId, lat, lng, accuracy))
+}
+
+export function fetchFairPlayStatus() {
+  return call(fairPlayStatusRpc)
 }
 
 export function createGroup(name) {
