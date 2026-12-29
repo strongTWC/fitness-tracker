@@ -11,7 +11,8 @@ import WorkoutCalendar from './components/WorkoutCalendar'
 import { captureInviteLink, clearPendingInvite } from './lib/groupInviteLink'
 import { TabBar } from './components/ui/tab-bar'
 import { useProfile } from './lib/ProfileProvider.jsx'
-import { checkInAt, fetchMyCheckins, fetchTransitGyms } from './lib/fitcheckApi'
+import { checkInAt, fetchMyCheckins, fetchTransitGyms, fetchFairPlayStatus } from './lib/fitcheckApi'
+import { dailyScoreState, isFreshPosition } from './lib/fairPlay.js'
 import transitCandidates from './data/gym-transit-candidates.json'
 import { activeTransitGyms } from './lib/transitGyms.js'
 import { bangkokDay, bangkokMonth, dayNumber } from './lib/time'
@@ -105,13 +106,13 @@ function getCheckInPosition() {
   }
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolve({ coords }),
+      ({ coords, timestamp }) => resolve(isFreshPosition(timestamp) ? { coords } : { error: 'ตำแหน่งเก่าเกินไป กรุณาขอตำแหน่งใหม่แล้วลองอีกครั้ง' }),
       (failure) => resolve({
         error: failure.code === failure.PERMISSION_DENIED
           ? 'ไม่ได้รับอนุญาตให้ใช้ Location กรุณาอนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง'
           : 'ค้นหาตำแหน่งไม่สำเร็จ กรุณาลองอีกครั้ง',
       }),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     )
   })
 }
@@ -168,6 +169,7 @@ function App({ initialInvite = null }) {
   const transitRemote = useRemote(fetchTransitGyms, Boolean(user), user?.id ?? '')
   const gyms = useMemo(() => [...originalGyms, ...activeTransitGyms(user && transitRemote.status === 'ready' ? transitRemote.data : [], transitCandidates)], [user, transitRemote.status, transitRemote.data])
   const checkinsRemote = useRemote(fetchMyCheckins, Boolean(user), user?.id ?? '')
+  const fairPlayRemote = useRemote(fetchFairPlayStatus, Boolean(user), user?.id ?? '')
   const checkins = useMemo(() => (checkinsRemote.data ?? []).map((entry) => ({
     ...entry,
     gymName: gyms.find((gym) => gym.id === entry.gymId)?.name ?? transitCandidates.find(gym => gym.id === entry.gymId)?.name ?? entry.gymId,
@@ -192,6 +194,10 @@ function App({ initialInvite = null }) {
   const thisMonth = bangkokMonth()
   const monthlyEntries = checkins.filter((entry) => bangkokMonth(entry.timestamp) === thisMonth)
   const monthlyPoints = monthlyEntries.reduce((sum, entry) => sum + entry.points + entry.bonusPoints, 0)
+  const fairPlayActive = user && fairPlayRemote.status === 'ready' ? fairPlayRemote.data?.active : undefined
+  const hasScoredToday = checkins.some((entry) => entry.points > 0 && bangkokDay(entry.timestamp) === bangkokDay())
+  const scoreState = dailyScoreState(fairPlayActive === true && checkinsRemote.status !== 'ready' ? undefined : fairPlayActive, hasScoredToday)
+  const hasKnownDailyCap = fairPlayActive === true
 
   // ข้อความสถานะของรายการเช็คอิน: ยังไม่ล็อกอิน / กำลังโหลด / error / ว่าง
   const checkinsMessage = !ready ? 'กำลังตรวจสอบการเข้าสู่ระบบ…'
@@ -282,16 +288,19 @@ function App({ initialInvite = null }) {
       if (locationError) { setConfirmError(locationError); return }
       setPosition({ lat: coords.latitude, lng: coords.longitude })
 
-      const { data, error } = await checkInAt(gym.id, coords.latitude, coords.longitude)
+      const { data, error } = await checkInAt(gym.id, coords.latitude, coords.longitude, coords.accuracy)
       if (error) { setConfirmError(error.message); return }
 
-      setNotice(data.bonus_points > 0
+      setNotice(data.daily_limit_reached
+        ? `บันทึกการเข้ายิมที่ ${gym.name} แล้ว วันนี้รับคะแนนครบแล้ว (+0 PTS)`
+        : data.bonus_points > 0
         ? `เช็คอินสำเร็จ รับ +${data.points} PTS และโบนัสสตรีคครั้งแรก +${data.bonus_points} PTS`
         : `เช็คอินที่ ${gym.name} แล้ว รับ +${data.points} PTS`)
       setSelectedGymId(null)
       setGymFiltersOpen(false)
       setConfirmGym(null)
       checkinsRemote.reload({ silent: true })
+      fairPlayRemote.reload({ silent: true })
       setLeaderboardTick((tick) => tick + 1)
     } finally {
       setCheckingIn(false)
@@ -299,11 +308,13 @@ function App({ initialInvite = null }) {
   }
 
   function openConfirm(gym) {
+    fairPlayRemote.reload()
     setConfirmError('')
     setConfirmGym(gym)
   }
 
   function openFooterModal(id) {
+    if (id === 'rules') fairPlayRemote.reload()
     setFooterModal(id)
     setFormNotice('')
   }
@@ -424,7 +435,7 @@ function App({ initialInvite = null }) {
                       disabled={!selectedGym || !user || !ready || checkingIn}
                       aria-describedby="fit-checkin-hint"
                     >
-                      <Check size={16} /> เช็คอิน <span>+20</span>
+                      <Check size={16} /> เช็คอิน {scoreState !== 'unknown' && <span>{scoreState === 'capped' ? '+0' : '+20'}</span>}
                     </button>
                   ) : (
                     <button type="button" className="fit-primary-checkin ready" onClick={() => setView('profile')}>
@@ -432,7 +443,7 @@ function App({ initialInvite = null }) {
                     </button>
                   )}
                 </div>
-                <p id="fit-checkin-hint" className="fit-checkin-hint" role="status">{!ready ? 'กำลังตรวจสอบการเข้าสู่ระบบ…' : !user ? 'เข้าสู่ระบบเพื่อเช็คอินและเก็บคะแนนของคุณ' : !selectedGym ? 'เลือกสาขายิมก่อนจึงจะเช็คอินได้' : checkingIn ? 'กำลังตรวจสอบตำแหน่งและเช็คอิน…' : locating ? 'กำลังค้นหาตำแหน่ง…' : 'เมื่อยืนยัน ระบบจะขอตำแหน่งล่าสุดและตรวจระยะฝั่งเซิร์ฟเวอร์'}</p>
+                <p id="fit-checkin-hint" className="fit-checkin-hint" role="status">{!ready ? 'กำลังตรวจสอบการเข้าสู่ระบบ…' : !user ? 'เข้าสู่ระบบเพื่อเช็คอินและเก็บคะแนนของคุณ' : !selectedGym ? 'เลือกสาขายิมก่อนจึงจะเช็คอินได้' : checkingIn ? 'กำลังตรวจสอบตำแหน่งและเช็คอิน…' : locating ? 'กำลังค้นหาตำแหน่ง…' : scoreState === 'capped' ? 'วันนี้รับคะแนนครบแล้ว ยังบันทึกการเข้ายิมได้' : 'เมื่อยืนยัน ระบบจะขอตำแหน่งล่าสุดและตรวจระยะฝั่งเซิร์ฟเวอร์'}</p>
                 {notice && <p className="fit-notice" role="status">{notice}</p>}
               </section>
 
@@ -470,7 +481,7 @@ function App({ initialInvite = null }) {
               <section className="fit-challenge-card" id="monthly-group-challenge" aria-label="กระดานผู้นำประจำเดือน">
                 <header className="fit-card-heading">
                   <div><div className="fit-eyebrow">MONTHLY GYM CHALLENGE</div><h2>Top 3 นักเข้ายิม</h2></div>
-                  <span>เช็คอิน +20 PTS</span>
+                  <span>{hasKnownDailyCap ? 'เช็คอินครั้งแรก +20 PTS/วัน' : scoreState === 'legacy' ? 'เช็คอิน +20 PTS' : 'คะแนนเช็คอิน'}</span>
                 </header>
                 <GroupLeaderboard key={`${user?.id || "guest"}:${myJoinedGroup?.id || ""}`} initialGroupId={myJoinedGroup?.id || null} user={user} ready={ready} refreshToken={leaderboardTick} onRequestSignIn={() => setView('profile')} />
               </section>
@@ -550,7 +561,7 @@ function App({ initialInvite = null }) {
           <section className="fit-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="checkin-confirm-title" onClick={(event) => event.stopPropagation()}>
             <span className="fit-confirm-icon"><MapPin size={22} /></span>
             <h2 id="checkin-confirm-title">ยืนยันเช็คอินที่ {confirmGym.name}?</h2>
-            <p>เช็คอินครั้งนี้รับ +20 PTS{combo === 2 ? ' และอาจได้รับโบนัสสตรีค +10 PTS (ครั้งเดียวต่อบัญชี)' : ''} ระบบจะตรวจตำแหน่งของคุณว่าอยู่ใกล้สาขา</p>
+            <p>{scoreState === 'capped' ? 'วันนี้รับคะแนนครบแล้ว ยังบันทึกการเข้ายิมได้ (+0 PTS)' : scoreState === 'eligible' ? 'เช็คอินครั้งแรกของวันรับ +20 PTS' : scoreState === 'legacy' ? 'เช็คอินครั้งนี้รับ +20 PTS' : 'ระบบจะคำนวณคะแนนเมื่อเช็คอิน'}{combo === 2 && scoreState !== 'capped' ? ' และอาจได้รับโบนัสสตรีค +10 PTS (ครั้งเดียวต่อบัญชี)' : ''} ระบบจะตรวจตำแหน่งของคุณว่าอยู่ใกล้สาขา</p>
             {confirmError && <p className="fit-notice" role="alert">{confirmError}</p>}
             <div className="fit-confirm-actions">
               <button type="button" className="fit-confirm-cancel" onClick={() => setConfirmGym(null)} disabled={checkingIn}>ยกเลิก</button>
@@ -572,9 +583,9 @@ function App({ initialInvite = null }) {
             {footerModal === 'rules' ? (
               <div className="fit-rules-content">
                 <p>เช็คอินที่สาขายิมเพื่อสะสมคะแนนและสร้างความต่อเนื่องในการออกกำลังกาย</p>
-                <div><b>+20 PTS</b><span>ทุกครั้งที่เช็คอิน</span></div>
+                <div><b>+20 PTS</b><span>{hasKnownDailyCap ? 'เช็คอินครั้งแรกของวัน (เวลาไทย) สาขาอื่นในวันเดียวกันบันทึกได้ +0 PTS' : scoreState === 'legacy' ? 'ทุกครั้งที่เช็คอิน' : 'คะแนนตามกติกาที่เปิดใช้งานบนระบบ'}</span></div>
                 <div><b>+10 PTS</b><span>โบนัสครั้งเดียว เมื่อทำสตรีคเช็คอินครบ 3 วันต่อเนื่อง</span></div>
-                <small>โบนัสสตรีคมอบให้ได้หนึ่งครั้งต่อบัญชี และต้องอยู่ในรัศมีสาขาจึงจะเช็คอินได้</small>
+                <small>โบนัสสตรีคมอบให้ได้หนึ่งครั้งต่อบัญชี และต้องอยู่ในรัศมีสาขาจึงจะเช็คอินได้{hasKnownDailyCap ? ' ตำแหน่งที่รายงานต้องมีค่าความคลาดเคลื่อนไม่เกิน 100 เมตร' : ''}</small>
               </div>
             ) : (
               <form className="fit-footer-form" onSubmit={submitFooterForm}>
